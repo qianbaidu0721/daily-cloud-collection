@@ -50,21 +50,59 @@
       </view>
     </view>
 
-    <!-- 云类型 -->
+    <!-- 云类型（自动识别） -->
     <view class="section">
-      <text class="section-label">云的类型</text>
-      <view wx:if="{{cloudTypesLoading}}" class="type-loading">加载云类型...</view>
-      <scroll-view wx:else class="type-scroll" scroll-x enhanced show-scrollbar="{{false}}">
-        <view class="type-row">
-          <view
-            wx:for="{{cloudTypes}}"
-            wx:key="code"
-            class="type-chip {{form.cloud_type === item.name ? 'active' : ''}}"
-            data-name="{{item.name}}"
-            bindtap="onTypeSelect"
-          >{{item.name}}</view>
+      <view class="section-label-row">
+        <text class="section-label section-label-inline">云的类型</text>
+        <text
+          wx:if="{{tempImagePath && classifyStatus !== 'loading'}}"
+          class="section-action"
+          bindtap="retryClassify"
+        >重新识别</text>
+      </view>
+
+      <view wx:if="{{!tempImagePath}}" class="type-idle">选图后自动识别云型</view>
+
+      <view wx:elif="{{classifyStatus === 'loading'}}" class="type-loading">正在识别云型...</view>
+
+      <block wx:else>
+        <view class="type-result" wx:if="{{form.cloud_type}}">
+          <view class="type-result-main">
+            <text class="type-result-name">{{form.cloud_type}}</text>
+            <text class="type-result-badge" wx:if="{{cloudTypeSource === 'auto'}}">AI</text>
+            <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'auto_corrected'}}">已修正</text>
+            <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'manual' || cloudTypeSource === 'fallback'}}">手动</text>
+          </view>
+          <text class="type-result-meta" wx:if="{{classifyConfidence > 0 && cloudTypeSource === 'auto'}}">
+            置信度 {{classifyConfidencePercent}}%
+          </text>
+          <text class="type-result-hint" wx:if="{{classifyHint}}">{{classifyHint}}</text>
+          <text class="type-result-toggle" bindtap="toggleTypePicker">
+            {{showTypePicker ? '收起选项' : '改一下'}}
+          </text>
         </view>
-      </scroll-view>
+
+        <view wx:elif="{{classifyStatus === 'fail'}}" class="type-idle">识别失败，请手动选择</view>
+
+        <view wx:if="{{cloudTypesLoading}}" class="type-loading">加载云类型...</view>
+        <scroll-view
+          wx:elif="{{showTypePicker || !form.cloud_type}}"
+          class="type-scroll"
+          scroll-x
+          enhanced
+          show-scrollbar="{{false}}"
+        >
+          <view class="type-row">
+            <view
+              wx:for="{{cloudTypes}}"
+              wx:key="code"
+              class="type-chip {{form.cloud_type === item.name ? 'active' : ''}}"
+              data-name="{{item.name}}"
+              bindtap="onTypeSelect"
+            >{{item.name}}</view>
+          </view>
+        </scroll-view>
+      </block>
     </view>
 
     <!-- 位置 -->

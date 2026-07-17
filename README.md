@@ -94,6 +94,7 @@ npm run build                        # 输出到 ../public/admin/
 | POST | `/clouds/upload` | 上传云朵 |
 | GET | `/clouds` | 我的云朵列表 |
 | GET | `/clouds/public` | 云朵广场 |
+| POST | `/clouds/classify` | 云型视觉识别（百炼） |
 | POST | `/clouds/card` | 生成分享卡片 |
 | GET | `/cloud-types` | 云类型列表 |
 | GET | `/location/reverse` | 经纬度逆解析 |
@@ -117,6 +118,8 @@ Nginx 参考：[deploy/nginx.conf.example](deploy/nginx.conf.example)
 | `WECHAT_APPID` / `WECHAT_SECRET` | 小程序凭证 |
 | `JWT_SECRET` | `php artisan jwt:secret` 生成 |
 | `AMAP_KEY` | 高德 Web 服务 Key（逆地理编码） |
+| `DASHSCOPE_API_KEY` | 阿里云百炼 API Key（云型识别） |
+| `DASHSCOPE_VL_MODEL` | 视觉模型，默认 `qwen3.6-flash` |
 | `ADMIN_*` | 管理后台初始账号 |
 
 ## 参与贡献

@@ -21,6 +21,8 @@ class Cloud extends Model
         'location_lng',
         'note',
         'cloud_type',
+        'cloud_type_source',
+        'cloud_type_confidence',
         'collect_date',
         'is_public',
     ];
@@ -32,6 +34,7 @@ class Cloud extends Model
             'is_public' => 'boolean',
             'location_lat' => 'decimal:7',
             'location_lng' => 'decimal:7',
+            'cloud_type_confidence' => 'float',
             'collect_date' => 'date',
         ];
     }

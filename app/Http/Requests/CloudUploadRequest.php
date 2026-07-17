@@ -33,6 +33,8 @@ class CloudUploadRequest extends FormRequest
                 'max:32',
                 Rule::exists('cloud_types', 'name')->where('is_active', true),
             ],
+            'cloud_type_source' => ['nullable', 'string', 'in:auto,manual,auto_corrected,fallback'],
+            'cloud_type_confidence' => ['nullable', 'numeric', 'between:0,1'],
             'collect_date' => ['required', 'date_format:Y-m-d'],
             'is_public' => ['nullable', 'boolean'],
         ];

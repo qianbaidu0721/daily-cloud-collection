@@ -1,4 +1,4 @@
-const { get, post, patch, uploadCloud } = require('./request');
+const { get, post, patch, uploadCloud, uploadFile } = require('./request');
 
 /**
  * 查询今日是否已收集
@@ -29,6 +29,19 @@ function getCloudDetail(id) {
  */
 function uploadCloudImage(filePath, formData, options = {}) {
   return uploadCloud(filePath, formData, options);
+}
+
+/**
+ * 识别云型（百炼视觉模型）
+ * @param {string} filePath
+ * @param {object} [options]
+ */
+function classifyCloudImage(filePath, options = {}) {
+  return uploadFile('/clouds/classify', filePath, {}, {
+    loading: false,
+    silent: true,
+    ...options,
+  });
 }
 
 /**
@@ -121,6 +134,7 @@ module.exports = {
   getCloudList,
   getCloudDetail,
   uploadCloudImage,
+  classifyCloudImage,
   getAllClouds,
   getCloudCalendar,
   resolveLocation,

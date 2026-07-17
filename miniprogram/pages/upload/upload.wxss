@@ -53,6 +53,22 @@
   margin-bottom: var(--spacing-md);
 }
 
+.section-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-label-inline {
+  margin-bottom: 0;
+}
+
+.section-action {
+  font-size: var(--text-sm);
+  color: var(--primary);
+}
+
 /* ========== 图片选择 ========== */
 .image-picker {
   position: relative;
@@ -146,10 +162,66 @@
 }
 
 /* ========== 云类型 ========== */
-.type-loading {
+.type-loading,
+.type-idle {
   padding: var(--spacing-sm) 0;
   font-size: var(--text-sm);
   color: var(--text-secondary);
+}
+
+.type-result {
+  padding: var(--spacing-md);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  border: 1rpx solid var(--border-light);
+  margin-bottom: var(--spacing-sm);
+}
+
+.type-result-main {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.type-result-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.type-result-badge {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-tag);
+  background: rgba(126, 200, 227, 0.2);
+  color: var(--primary);
+}
+
+.type-result-badge.muted {
+  background: var(--border-light);
+  color: var(--text-secondary);
+}
+
+.type-result-meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.type-result-hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.type-result-toggle {
+  display: inline-block;
+  margin-top: var(--spacing-sm);
+  font-size: var(--text-sm);
+  color: var(--primary);
 }
 
 .type-scroll {

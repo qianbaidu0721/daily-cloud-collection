@@ -33,6 +33,12 @@ Page({
     showUploadProgress: false,
     uploadProgress: 0,
     uploadPhase: 'prepare',
+    classifyStatus: 'idle', // idle | loading | done | fail
+    classifyHint: '',
+    classifyConfidence: 0,
+    classifyConfidencePercent: 0,
+    showTypePicker: false,
+    cloudTypeSource: '',
   },
 
   onLoad(options) {
@@ -113,7 +119,15 @@ Page({
         this.setData({
           tempImagePath: file.tempFilePath,
           canSubmit: true,
+          'form.cloud_type': '',
+          classifyStatus: 'loading',
+          classifyHint: '',
+          classifyConfidence: 0,
+          classifyConfidencePercent: 0,
+          showTypePicker: false,
+          cloudTypeSource: '',
         });
+        this.classifyImage(file.tempFilePath);
       },
       fail: () => {
         showInfo(MSG.NO_IMAGE);
@@ -121,8 +135,76 @@ Page({
     });
   },
 
+  async classifyImage(filePath) {
+    this._classifyToken = (this._classifyToken || 0) + 1;
+    const token = this._classifyToken;
+
+    try {
+      await ensureLogin();
+      const res = await api.classifyCloudImage(filePath);
+      if (token !== this._classifyToken || this.data.tempImagePath !== filePath) {
+        return;
+      }
+
+      const data = res.data || {};
+      const cloudType = data.cloud_type || '';
+      const confidence = Number(data.confidence || 0);
+      const threshold = Number(data.threshold != null ? data.threshold : 0.7);
+      const source = data.source === 'fallback' ? 'fallback' : 'auto';
+      const needPicker = source === 'fallback' || confidence < threshold || !cloudType;
+      const confidencePercent = Math.round(confidence * 100);
+
+      this.setData({
+        'form.cloud_type': cloudType,
+        classifyStatus: 'done',
+        classifyHint: data.hint || '',
+        classifyConfidence: confidence,
+        classifyConfidencePercent: confidencePercent,
+        showTypePicker: needPicker,
+        cloudTypeSource: source,
+      });
+    } catch (err) {
+      console.error('云型识别失败', err);
+      if (token !== this._classifyToken || this.data.tempImagePath !== filePath) {
+        return;
+      }
+      this.setData({
+        classifyStatus: 'fail',
+        classifyHint: '识别失败，请手动选择',
+        showTypePicker: true,
+        cloudTypeSource: 'manual',
+        'form.cloud_type': this.data.form.cloud_type || '其他',
+      });
+    }
+  },
+
+  retryClassify() {
+    if (!this.data.tempImagePath || this.data.classifyStatus === 'loading') return;
+    this.setData({
+      classifyStatus: 'loading',
+      classifyHint: '',
+      showTypePicker: false,
+    });
+    this.classifyImage(this.data.tempImagePath);
+  },
+
+  toggleTypePicker() {
+    this.setData({ showTypePicker: !this.data.showTypePicker });
+  },
+
   removeImage() {
-    this.setData({ tempImagePath: '', canSubmit: false });
+    this._classifyToken = (this._classifyToken || 0) + 1;
+    this.setData({
+      tempImagePath: '',
+      canSubmit: false,
+      'form.cloud_type': '',
+      classifyStatus: 'idle',
+      classifyHint: '',
+      classifyConfidence: 0,
+      classifyConfidencePercent: 0,
+      showTypePicker: false,
+      cloudTypeSource: '',
+    });
   },
 
   onMoodSelect(e) {
@@ -136,8 +218,14 @@ Page({
   onTypeSelect(e) {
     const name = e.currentTarget.dataset.name;
     const current = this.data.form.cloud_type;
+    const next = current === name ? '' : name;
+    const wasAuto = this.data.cloudTypeSource === 'auto';
+
     this.setData({
-      'form.cloud_type': current === name ? '' : name,
+      'form.cloud_type': next,
+      cloudTypeSource: next
+        ? (wasAuto && next !== current ? 'auto_corrected' : 'manual')
+        : '',
     });
   },
 
@@ -261,6 +349,11 @@ Page({
       return;
     }
 
+    if (this.data.classifyStatus === 'loading') {
+      showInfo('云型识别中，请稍候');
+      return;
+    }
+
     const { tempImagePath, form } = this.data;
     if (!form.mood) {
       showInfo(MSG.NO_MOOD);
@@ -285,6 +378,12 @@ Page({
 
       if (form.cloud_type) {
         formData.cloud_type = form.cloud_type;
+      }
+      if (this.data.cloudTypeSource) {
+        formData.cloud_type_source = this.data.cloudTypeSource;
+      }
+      if (this.data.classifyConfidence > 0 && this.data.cloudTypeSource === 'auto') {
+        formData.cloud_type_confidence = String(this.data.classifyConfidence);
       }
       if (form.location_lat && form.location_lng) {
         formData.location_lat = String(form.location_lat);

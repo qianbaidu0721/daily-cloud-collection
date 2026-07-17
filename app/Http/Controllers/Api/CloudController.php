@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Concerns\ApiResponse;
+use App\Http\Requests\CloudClassifyRequest;
 use App\Http\Requests\CloudUploadRequest;
 use App\Models\Cloud;
 use App\Models\User;
 use App\Services\CloudCardService;
+use App\Services\CloudClassifyService;
 use App\Services\LocationService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -25,8 +27,31 @@ class CloudController extends Controller
 
     public function __construct(
         private readonly LocationService $locationService,
-        private readonly CloudCardService $cloudCardService
+        private readonly CloudCardService $cloudCardService,
+        private readonly CloudClassifyService $cloudClassifyService
     ) {}
+
+    /**
+     * 识别云型（阿里云百炼视觉模型）
+     */
+    public function classify(CloudClassifyRequest $request): JsonResponse
+    {
+        /** @var UploadedFile $image */
+        $image = $request->file('image');
+
+        try {
+            $result = $this->cloudClassifyService->classify($image);
+        } catch (\Throwable $e) {
+            Log::error('Cloud classify unexpected error', [
+                'user_id' => $request->user()?->id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return $this->error('识别失败，请稍后重试或手动选择', 5003, 500);
+        }
+
+        return $this->success($result, '识别完成');
+    }
 
     /**
      * 上传云朵图片并保存记录
@@ -87,6 +112,8 @@ class CloudController extends Controller
                     'location_lng' => $request->input('location_lng'),
                     'note' => $request->input('note'),
                     'cloud_type' => $request->input('cloud_type'),
+                    'cloud_type_source' => $request->input('cloud_type_source'),
+                    'cloud_type_confidence' => $request->input('cloud_type_confidence'),
                     'collect_date' => $collectDate,
                     'is_public' => $request->boolean('is_public'),
                 ]);
@@ -392,6 +419,10 @@ class CloudController extends Controller
             'location_lng' => $cloud->location_lng,
             'note' => $cloud->note,
             'cloud_type' => $cloud->cloud_type,
+            'cloud_type_source' => $cloud->cloud_type_source,
+            'cloud_type_confidence' => $cloud->cloud_type_confidence !== null
+                ? (float) $cloud->cloud_type_confidence
+                : null,
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'is_public' => (bool) $cloud->is_public,
             'created_at' => $cloud->created_at?->toDateTimeString(),

@@ -25,6 +25,7 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('clouds')->group(function () {
             Route::post('/upload', [CloudController::class, 'upload']);
+            Route::post('/classify', [CloudController::class, 'classify']);
             Route::get('/today', [CloudController::class, 'today']);
             Route::get('/calendar', [CloudController::class, 'calendar']);
             Route::get('/public', [CloudController::class, 'publicPlaza']);

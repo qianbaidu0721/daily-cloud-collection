@@ -155,23 +155,31 @@ function patch(url, data = {}, options = {}) {
 }
 
 /**
- * 上传云朵图片（multipart/form-data）
+ * 上传文件（multipart/form-data）
+ * @param {string} url - 相对路径，如 /clouds/upload
  * @param {string} filePath - 本地临时图片路径
- * @param {object} formData - 额外表单字段
+ * @param {object} [formData]
  * @param {object} [options]
- * @param {boolean} [options.loading=true] - 是否显示 wx.showLoading
+ * @param {string} [options.name='image']
+ * @param {boolean} [options.loading=true]
+ * @param {string} [options.loadingTitle]
  */
-function uploadCloud(filePath, formData = {}, options = {}) {
-  const { loading: useLoading = true } = options;
+function uploadFile(url, filePath, formData = {}, options = {}) {
+  const {
+    name = 'image',
+    loading: useLoading = true,
+    loadingTitle = '上传中...',
+    silent = false,
+  } = options;
 
-  return new Promise((resolve, reject) => {
+  const doUpload = () => new Promise((resolve, reject) => {
     const token = getToken();
-    if (useLoading) showLoading('正在上传云朵...');
+    if (useLoading) showLoading(loadingTitle);
 
     wx.uploadFile({
-      url: `${config.baseURL}/clouds/upload`,
+      url: `${config.baseURL}${url}`,
       filePath,
-      name: 'image',
+      name,
       formData,
       header: {
         Authorization: token ? `Bearer ${token}` : '',
@@ -183,18 +191,24 @@ function uploadCloud(filePath, formData = {}, options = {}) {
         try {
           body = typeof res.data === 'string' ? JSON.parse(res.data) : (res.data || {});
         } catch {
-          showError(res.statusCode >= 400 ? `上传失败 (${res.statusCode})` : '响应解析失败');
+          if (!silent) {
+            showError(res.statusCode >= 400 ? `上传失败 (${res.statusCode})` : '响应解析失败');
+          }
           reject(new Error('parse error'));
           return;
         }
 
         if (res.statusCode === 401) {
-          handleUnauthorized(() => uploadCloud(filePath, formData)).then(resolve).catch(reject);
+          handleUnauthorized(() => uploadFile(url, filePath, formData, options))
+            .then(resolve)
+            .catch(reject);
           return;
         }
 
         if (res.statusCode >= 400 || (body.code !== undefined && body.code !== 0)) {
-          showError(body.msg || MSG.UPLOAD_FAIL);
+          if (!silent) {
+            showError(body.msg || MSG.UPLOAD_FAIL);
+          }
           const err = new Error(body.msg || '上传失败');
           err.code = body.code;
           reject(err);
@@ -205,10 +219,28 @@ function uploadCloud(filePath, formData = {}, options = {}) {
       },
       fail: (err) => {
         if (useLoading) hideLoading();
-        showError(MSG.UPLOAD_FAIL);
+        if (!silent) {
+          showError(MSG.NETWORK_FAIL);
+        }
         reject(err);
       },
     });
+  });
+
+  return doUpload();
+}
+
+/**
+ * 上传云朵图片（multipart/form-data）
+ * @param {string} filePath - 本地临时图片路径
+ * @param {object} formData - 额外表单字段
+ * @param {object} [options]
+ * @param {boolean} [options.loading=true] - 是否显示 wx.showLoading
+ */
+function uploadCloud(filePath, formData = {}, options = {}) {
+  return uploadFile('/clouds/upload', filePath, formData, {
+    loadingTitle: '正在上传云朵...',
+    ...options,
   });
 }
 
@@ -217,6 +249,7 @@ module.exports = {
   get,
   post,
   patch,
+  uploadFile,
   uploadCloud,
   showLoading,
   hideLoading,
