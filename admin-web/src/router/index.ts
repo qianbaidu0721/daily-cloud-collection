@@ -49,6 +49,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/cloud-types/index.vue'),
         meta: { title: '云类型管理' },
       },
+      {
+        path: 'system',
+        name: 'System',
+        component: () => import('@/views/system/index.vue'),
+        meta: { title: '系统设置' },
+      },
     ],
   },
   {

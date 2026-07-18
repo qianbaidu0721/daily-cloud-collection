@@ -12,6 +12,18 @@ export interface ClearCacheResult {
   >
 }
 
+export interface SystemSettings {
+  social_enabled: boolean
+}
+
 export function clearCache() {
   return getData<ClearCacheResult>(request.post('/system/clear-cache'))
+}
+
+export function fetchSettings() {
+  return getData<SystemSettings>(request.get('/system/settings'))
+}
+
+export function updateSettings(payload: SystemSettings) {
+  return getData<SystemSettings>(request.put('/system/settings', payload))
 }

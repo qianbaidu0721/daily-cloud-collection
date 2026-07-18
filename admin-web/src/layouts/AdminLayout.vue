@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataBoard, SwitchButton, User, Cloudy, Collection, Refresh } from '@element-plus/icons-vue'
+import { DataBoard, SwitchButton, User, Cloudy, Collection, Refresh, Setting } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { logout } from '@/api/auth'
 import { clearCache } from '@/api/system'
@@ -20,6 +20,7 @@ const menuItems = [
   { path: '/users', title: '用户管理', icon: User },
   { path: '/clouds', title: '云朵管理', icon: Cloudy },
   { path: '/cloud-types', title: '云类型', icon: Collection },
+  { path: '/system', title: '系统设置', icon: Setting },
 ]
 
 async function handleClearCache() {

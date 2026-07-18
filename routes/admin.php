@@ -69,6 +69,9 @@ Route::prefix('admin/v1')->group(function () {
         Route::put('/cloud-types/{id}', [CloudTypeController::class, 'update'])->whereNumber('id');
         Route::delete('/cloud-types/{id}', [CloudTypeController::class, 'destroy'])->whereNumber('id');
 
+        Route::get('/system/settings', [SystemController::class, 'settings']);
+        Route::put('/system/settings', [SystemController::class, 'updateSettings'])
+            ->middleware('throttle:20,1');
         Route::post('/system/clear-cache', [SystemController::class, 'clearCache'])
             ->middleware('throttle:5,1');
     });

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Concerns\ApiResponse;
 use App\Models\AdminUser;
+use App\Services\FeatureFlagService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 
@@ -20,6 +22,72 @@ class SystemController extends Controller
         'route' => 'route:clear',
         'view' => 'view:clear',
     ];
+
+    public function __construct(
+        private readonly FeatureFlagService $featureFlagService
+    ) {}
+
+    /**
+     * 读取系统功能开关
+     */
+    public function settings(): JsonResponse
+    {
+        try {
+            return $this->success([
+                'social_enabled' => $this->featureFlagService->isSocialEnabled(),
+                'settings_table_ready' => \Illuminate\Support\Facades\Schema::hasTable('settings'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin settings read failed', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return $this->error(
+                '读取设置失败：'.$e->getMessage().'（若未迁移请执行 php artisan migrate）',
+                50021,
+                500
+            );
+        }
+    }
+
+    /**
+     * 更新系统功能开关
+     */
+    public function updateSettings(Request $request): JsonResponse
+    {
+        /** @var AdminUser|null $admin */
+        $admin = auth('admin')->user();
+
+        $validated = $request->validate([
+            'social_enabled' => ['required', 'boolean'],
+        ]);
+
+        $enabled = (bool) $validated['social_enabled'];
+
+        try {
+            $this->featureFlagService->setSocialEnabled($enabled);
+        } catch (\Throwable $e) {
+            Log::error('Admin settings update failed', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return $this->error(
+                $e->getMessage() ?: '保存设置失败，请稍后重试',
+                50022,
+                500
+            );
+        }
+
+        Log::info('Admin updated feature settings', [
+            'admin_id' => $admin?->id,
+            'admin_email' => $admin?->email,
+            'social_enabled' => $enabled,
+        ]);
+
+        return $this->success([
+            'social_enabled' => $enabled,
+        ], $enabled ? '已开启广场与共享' : '已关闭广场与共享');
+    }
 
     public function clearCache(): JsonResponse
     {
@@ -44,6 +112,9 @@ class SystemController extends Controller
                 ];
             }
         }
+
+        $this->featureFlagService->forgetAllFeatureCaches();
+        $this->featureFlagService->syncRuntimeConfig();
 
         $allSuccess = collect($results)->every(fn (array $item): bool => $item['success']);
 
