@@ -4,6 +4,7 @@ const { CLOUD_TYPES, MOODS } = require('../../utils/constants');
 const { MSG, showSuccess, showFail, showInfo } = require('../../utils/toast');
 const { showLoading, hideLoading } = require('../../utils/request');
 const { formatDate, getNavLayout } = require('../../utils/util');
+const { isSocialEnabled, loadFeatures } = require('../../utils/features');
 
 Page({
   data: {
@@ -30,6 +31,7 @@ Page({
     canSubmit: false,
     submitting: false,
     isPublic: false,
+    socialEnabled: true,
     showUploadProgress: false,
     uploadProgress: 0,
     uploadPhase: 'prepare',
@@ -64,6 +66,11 @@ Page({
 
   async initPage() {
     try {
+      await loadFeatures();
+      this.setData({
+        socialEnabled: isSocialEnabled(),
+        isPublic: false,
+      });
       await ensureLogin();
       const res = await api.getTodayStatus();
       if (res.data?.uploaded) {

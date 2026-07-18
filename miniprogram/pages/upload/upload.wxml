@@ -5,8 +5,11 @@
       class="header-bar"
       style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px"
     >
+      <view class="nav-btn nav-btn--back" hover-class="nav-btn--pressed" bindtap="onClose">
+        <view class="nav-btn__chevron" />
+        <text class="nav-btn__label">返回</text>
+      </view>
       <text class="header-title">收集今日云朵</text>
-      <text class="header-close" bindtap="onClose">✕</text>
     </view>
   </view>
 
@@ -135,7 +138,7 @@
     </view>
 
     <!-- 共享到广场 -->
-    <view class="section">
+    <view class="section" wx:if="{{socialEnabled}}">
       <view class="share-row">
         <view class="share-text">
           <text class="section-label share-label">共享到广场</text>

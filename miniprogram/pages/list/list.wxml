@@ -3,7 +3,7 @@
     <view class="nav-bar" style="height: {{navContentHeight}}px">
       <text class="nav-title">我的云朵集</text>
       <view
-        wx:if="{{items.length > 0}}"
+        wx:if="{{socialEnabled && items.length > 0}}"
         class="nav-action {{batchShareLoading ? 'disabled' : ''}}"
         bindtap="batchShareAll"
       >一键共享</view>
@@ -55,7 +55,7 @@
           city="{{item.location_city}}"
           note="{{item.note}}"
           isPublic="{{item.is_public}}"
-          showPublicBadge="{{true}}"
+          showPublicBadge="{{socialEnabled}}"
           bind:tap="onCardTap"
         />
       </view>
@@ -78,7 +78,9 @@
 <!-- 详情弹层 -->
 <view wx:if="{{detailCloud}}" class="detail-mask" bindtap="closeDetail">
   <view class="detail-panel" catchtap="noop">
-    <view class="detail-close" catchtap="closeDetail">关闭</view>
+    <view class="detail-close" hover-class="detail-close--pressed" catchtap="closeDetail">
+      <view class="detail-close__x" />
+    </view>
     <image
       class="detail-image"
       src="{{detailCloud.image_url}}"
@@ -91,7 +93,7 @@
       <text wx:if="{{detailCloud.location_city}}">📍 {{detailCloud.location_city}}</text>
       <text wx:if="{{detailCloud.mood}}">{{detailCloud.moodEmoji}} {{detailCloud.moodLabel}}</text>
       <text wx:if="{{detailCloud.note}}">{{detailCloud.note}}</text>
-      <view class="detail-visibility" bindtap="toggleDetailVisibility">
+      <view class="detail-visibility" wx:if="{{socialEnabled}}" bindtap="toggleDetailVisibility">
         <text>{{detailCloud.is_public ? '🌍 已共享到广场' : '🔒 仅自己可见'}}</text>
         <text class="detail-visibility-action">{{visibilityLoading ? '处理中...' : '点击切换'}}</text>
       </view>

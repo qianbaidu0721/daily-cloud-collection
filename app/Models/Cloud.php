@@ -25,6 +25,9 @@ class Cloud extends Model
         'cloud_type_confidence',
         'collect_date',
         'is_public',
+        'sec_check_status',
+        'sec_check_trace_id',
+        'sec_check_label',
     ];
 
     protected function casts(): array
@@ -35,6 +38,7 @@ class Cloud extends Model
             'location_lat' => 'decimal:7',
             'location_lng' => 'decimal:7',
             'cloud_type_confidence' => 'float',
+            'sec_check_label' => 'integer',
             'collect_date' => 'date',
         ];
     }

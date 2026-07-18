@@ -129,6 +129,13 @@ function generateCloudCard(cloudId, force = false) {
   return post('/clouds/card', { cloud_id: cloudId, force: force ? 1 : 0 }, { loading: false });
 }
 
+/**
+ * 小程序功能配置（开关）
+ */
+function getAppConfig() {
+  return get('/config', {}, { auth: false, loading: false });
+}
+
 module.exports = {
   getTodayStatus,
   getCloudList,
@@ -144,4 +151,5 @@ module.exports = {
   updateCloudVisibility,
   batchShareClouds,
   generateCloudCard,
+  getAppConfig,
 };

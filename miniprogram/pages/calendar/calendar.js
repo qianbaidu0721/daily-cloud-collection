@@ -3,6 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { WEEKDAYS_MON, getMoodDisplay } = require('../../utils/constants');
 const { MSG, showFail, showInfo } = require('../../utils/toast');
 const { buildMonthCalendar, formatCardDate, formatDate, getNavLayout } = require('../../utils/util');
+const { syncTabBar } = require('../../utils/tabbar');
+const { isSocialEnabled } = require('../../utils/features');
 
 const HIGHLIGHT_DATE_KEY = 'list_highlight_date';
 const SLOW_LOAD_MS = 2000;
@@ -31,6 +33,7 @@ Page({
     selectedDisplayDate: '',
     selectedCloud: null,
     selectedHasCloud: false,
+    socialEnabled: true,
   },
 
   onLoad() {
@@ -52,6 +55,8 @@ Page({
   },
 
   onShow() {
+    syncTabBar(this, '/pages/calendar/calendar');
+    this.setData({ socialEnabled: isSocialEnabled() });
     const { year, month } = this.data;
     if (year && month) {
       this.loadCalendar(year, month);

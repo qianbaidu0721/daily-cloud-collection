@@ -92,7 +92,7 @@
             <view class="preview-meta">
               <text class="preview-mood">{{selectedCloud.moodEmoji}}</text>
               <text class="preview-label">{{selectedCloud.moodLabel}}</text>
-              <text wx:if="{{selectedCloud.is_public}}" class="preview-public">🌍</text>
+              <text wx:if="{{socialEnabled && selectedCloud.is_public}}" class="preview-public">🌍</text>
             </view>
             <text wx:if="{{selectedCloud.location_city}}" class="preview-city">📍 {{selectedCloud.location_city}}</text>
             <text wx:if="{{selectedCloud.note}}" class="preview-note">{{selectedCloud.note}}</text>
@@ -134,7 +134,7 @@
               <text class="record-date">{{item.displayDate}}</text>
               <text class="record-meta">{{item.moodEmoji}} {{item.moodLabel}}</text>
             </view>
-            <text wx:if="{{item.is_public}}" class="record-public">🌍</text>
+            <text wx:if="{{socialEnabled && item.is_public}}" class="record-public">🌍</text>
             <text class="record-arrow">›</text>
           </view>
         </view>

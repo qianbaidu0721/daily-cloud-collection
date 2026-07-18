@@ -26,7 +26,7 @@
 | 模块 | 能力 |
 |------|------|
 | 小程序 | 每日收集、心情/云型/位置、日历、云朵列表、分享卡片、云朵广场 |
-| API | JWT 登录、图片上传、逆地理编码、分享卡片生成、公开广场 |
+| API | JWT 登录、图片上传、内容安全审核、逆地理编码、分享卡片生成、公开广场 |
 | 管理后台 | 用户/云朵/云类型管理、数据统计 |
 
 ## 项目结构
@@ -106,6 +106,7 @@ npm run build                        # 输出到 ../public/admin/
 - `storage/`、`bootstrap/cache/` 可写
 - 分享卡片需安装 `intervention/image`，并在 `resources/fonts/` 放置中文字体
 - 管理后台：`cd admin-web && npm run build`，访问 `https://域名/admin/`
+- 内容安全：在微信公众平台配置消息推送 URL 为 `https://域名/wechat/callback`，Token 与 `.env` 中 `WECHAT_MSG_TOKEN` 一致；确保 `APP_URL` 可公网访问，以便微信拉取图片审核
 
 Nginx 参考：[deploy/nginx.conf.example](deploy/nginx.conf.example)
 
@@ -116,6 +117,9 @@ Nginx 参考：[deploy/nginx.conf.example](deploy/nginx.conf.example)
 | 变量 | 说明 |
 |------|------|
 | `WECHAT_APPID` / `WECHAT_SECRET` | 小程序凭证 |
+| `FEATURE_SOCIAL_ENABLED` | 广场/共享开关，个人主体过审可设 `false` |
+| `WECHAT_SEC_CHECK_ENABLED` | 是否启用内容安全（默认 true） |
+| `WECHAT_MSG_TOKEN` | 消息推送 Token（图片异步审核回调） |
 | `JWT_SECRET` | `php artisan jwt:secret` 生成 |
 | `AMAP_KEY` | 高德 Web 服务 Key（逆地理编码） |
 | `DASHSCOPE_API_KEY` | 阿里云百炼 API Key（云型识别） |

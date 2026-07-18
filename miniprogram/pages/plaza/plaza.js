@@ -3,6 +3,7 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatCardDate, getNavLayout } = require('../../utils/util');
+const { syncTabBar, guardPlazaPage } = require('../../utils/tabbar');
 
 Page({
   data: {
@@ -23,7 +24,10 @@ Page({
     this.setData(getNavLayout());
   },
 
-  onShow() {
+  async onShow() {
+    const ok = await guardPlazaPage();
+    if (!ok) return;
+    syncTabBar(this, '/pages/plaza/plaza');
     this.resetAndLoad();
   },
 

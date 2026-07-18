@@ -55,7 +55,7 @@
           city="{{todayCloud.location_city}}"
           note="{{todayCloud.note}}"
           isPublic="{{todayCloud.is_public}}"
-          showPublicBadge="{{true}}"
+          showPublicBadge="{{socialEnabled}}"
           bind:tap="previewTodayCloud"
         />
       </view>
@@ -64,7 +64,7 @@
         <text wx:if="{{todayCloud.mood}}" class="info-chip">{{moodEmoji}} {{moodDisplayLabel}}</text>
         <text wx:if="{{todayCloud.cloud_type}}" class="info-chip">☁️ {{todayCloud.cloud_type}}</text>
         <text wx:if="{{todayCloud.location_city}}" class="info-chip">📍 {{todayCloud.location_city}}</text>
-        <text class="info-chip">{{todayCloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
+        <text class="info-chip" wx:if="{{socialEnabled}}">{{todayCloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
       </view>
 
       <view class="action-row">

@@ -3,6 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatCardDate, getNavLayout } = require('../../utils/util');
+const { syncTabBar } = require('../../utils/tabbar');
+const { isSocialEnabled } = require('../../utils/features');
 
 Page({
   data: {
@@ -20,6 +22,7 @@ Page({
     visibilityLoading: false,
     batchShareLoading: false,
     privateCount: 0,
+    socialEnabled: true,
   },
 
   onLoad() {
@@ -27,6 +30,8 @@ Page({
   },
 
   onShow() {
+    syncTabBar(this, '/pages/list/list');
+    this.setData({ socialEnabled: isSocialEnabled() });
     this.resetAndLoad();
   },
 
@@ -143,6 +148,7 @@ Page({
   },
 
   async toggleDetailVisibility() {
+    if (!this.data.socialEnabled) return;
     const cloud = this.data.detailCloud;
     if (!cloud || this.data.visibilityLoading) return;
 
@@ -171,6 +177,7 @@ Page({
   },
 
   batchShareAll() {
+    if (!this.data.socialEnabled) return;
     if (this.data.batchShareLoading || this.data.items.length === 0) return;
 
     wx.showModal({

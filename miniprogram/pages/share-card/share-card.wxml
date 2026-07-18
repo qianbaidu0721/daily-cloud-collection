@@ -1,9 +1,15 @@
 <view class="page-share-card">
-  <!-- 顶部：关闭按钮独立右上角 -->
+  <!-- 顶部：左侧返回（避开右上角胶囊） -->
   <view class="page-top" style="padding-top: {{statusBarHeight}}px">
-    <view class="top-bar" style="height: {{navContentHeight}}px">
+    <view
+      class="top-bar"
+      style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px"
+    >
+      <view class="nav-btn nav-btn--back" hover-class="nav-btn--pressed" bindtap="onClose">
+        <view class="nav-btn__chevron" />
+        <text class="nav-btn__label">返回</text>
+      </view>
       <text class="page-title">分享卡片</text>
-      <view class="btn-close" hover-class="btn-close--pressed" bindtap="onClose">关闭</view>
     </view>
   </view>
 
@@ -28,7 +34,7 @@
       />
       <view class="preview-meta">
         <text wx:if="{{cloud.cloud_type}}" class="meta-chip">☁️ {{cloud.cloud_type}}</text>
-        <text class="meta-chip">{{cloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
+        <text wx:if="{{socialEnabled}}" class="meta-chip">{{cloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
       </view>
       <text class="preview-tip">生成后可预览大图或保存到相册</text>
     </view>
@@ -40,9 +46,8 @@
     </view>
   </scroll-view>
 
-  <!-- 底部区域 -->
+  <!-- 底部：仅保留生成按钮，不再放一套假 tabBar -->
   <view class="bottom-area">
-    <!-- 操作区：主按钮 -->
     <view class="action-area">
       <button
         class="btn-generate"
@@ -54,45 +59,6 @@
       >
         ✨ 生成分享卡片
       </button>
-    </view>
-
-    <!-- 分隔线 -->
-    <view class="divider"></view>
-
-    <!-- 导航区：Tab -->
-    <view class="tab-area">
-      <view
-        class="tab-item {{currentTab === 'index' ? 'active' : ''}}"
-        bindtap="switchTab"
-        data-tab="index"
-      >
-        <text class="tab-icon">☁️</text>
-        <text class="tab-text">今日</text>
-      </view>
-      <view
-        class="tab-item {{currentTab === 'list' ? 'active' : ''}}"
-        bindtap="switchTab"
-        data-tab="list"
-      >
-        <text class="tab-icon">📷</text>
-        <text class="tab-text">云朵</text>
-      </view>
-      <view
-        class="tab-item {{currentTab === 'calendar' ? 'active' : ''}}"
-        bindtap="switchTab"
-        data-tab="calendar"
-      >
-        <text class="tab-icon">📅</text>
-        <text class="tab-text">日历</text>
-      </view>
-      <view
-        class="tab-item {{currentTab === 'plaza' ? 'active' : ''}}"
-        bindtap="switchTab"
-        data-tab="plaza"
-      >
-        <text class="tab-icon">🌐</text>
-        <text class="tab-text">广场</text>
-      </view>
     </view>
   </view>
 </view>

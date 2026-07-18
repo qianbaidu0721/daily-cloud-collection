@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\CloudController;
 use App\Http\Controllers\Api\CloudTypeController;
 use App\Http\Controllers\Api\LocationController;
@@ -17,6 +18,7 @@ Route::prefix('v1')->group(function () {
         'app' => config('app.name'),
     ]));
 
+    Route::get('/config', AppConfigController::class);
     Route::post('/auth/login', [AuthController::class, 'login']);
 
     Route::middleware('auth:api')->group(function () {
@@ -28,11 +30,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/classify', [CloudController::class, 'classify']);
             Route::get('/today', [CloudController::class, 'today']);
             Route::get('/calendar', [CloudController::class, 'calendar']);
-            Route::get('/public', [CloudController::class, 'publicPlaza']);
-            Route::get('/public/{id}', [CloudController::class, 'publicDetail'])->whereNumber('id');
-            Route::post('/batch-share', [CloudController::class, 'batchShare']);
+            Route::get('/public', [CloudController::class, 'publicPlaza'])
+                ->middleware('feature.social');
+            Route::get('/public/{id}', [CloudController::class, 'publicDetail'])
+                ->whereNumber('id')
+                ->middleware('feature.social');
+            Route::post('/batch-share', [CloudController::class, 'batchShare'])
+                ->middleware('feature.social');
             Route::post('/card', [CloudController::class, 'generateCard']);
-            Route::patch('/{id}/visibility', [CloudController::class, 'updateVisibility'])->whereNumber('id');
+            Route::patch('/{id}/visibility', [CloudController::class, 'updateVisibility'])
+                ->whereNumber('id')
+                ->middleware('feature.social');
             Route::get('/', [CloudController::class, 'listClouds']);
             Route::get('/{id}', [CloudController::class, 'detail'])->whereNumber('id');
         });

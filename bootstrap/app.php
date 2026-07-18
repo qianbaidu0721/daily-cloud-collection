@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'admin.token' => \App\Http\Middleware\EnsureAdminToken::class,
+            'feature.social' => \App\Http\Middleware\EnsureSocialFeatureEnabled::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'wechat/callback',
         ]);
 
         // API 无 session 登录页，避免未认证时重定向到不存在的 login 路由导致 500

@@ -3,35 +3,33 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { generateAndPreviewCard } = require('../../utils/share-card');
 const { getNavLayout } = require('../../utils/util');
-
-const TAB_ROUTES = {
-  index: '/pages/index/index',
-  list: '/pages/list/list',
-  calendar: '/pages/calendar/calendar',
-  plaza: '/pages/plaza/plaza',
-};
+const { isSocialEnabled, loadFeatures } = require('../../utils/features');
 
 Page({
   data: {
     statusBarHeight: 20,
     navContentHeight: 44,
+    navPaddingRight: 100,
     cloudId: null,
     cloud: null,
     moodEmoji: '☁️',
     loading: true,
     generating: false,
-    currentTab: 'index',
+    socialEnabled: true,
   },
 
   onLoad(options) {
     const layout = getNavLayout();
     const cloudId = Number(options.cloud_id);
-    const from = options.from || 'index';
 
     this.setData({
       ...layout,
       cloudId: cloudId || null,
-      currentTab: TAB_ROUTES[from] ? from : 'index',
+      socialEnabled: isSocialEnabled(),
+    });
+
+    loadFeatures().then(() => {
+      this.setData({ socialEnabled: isSocialEnabled() });
     });
 
     if (cloudId) {
@@ -73,20 +71,12 @@ Page({
     }
   },
 
-  switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
-    const url = TAB_ROUTES[tab];
-    if (!url) return;
-
-    wx.switchTab({ url });
-  },
-
   onClose() {
     const pages = getCurrentPages();
     if (pages.length > 1) {
       wx.navigateBack();
       return;
     }
-    wx.switchTab({ url: TAB_ROUTES.index });
+    wx.switchTab({ url: '/pages/index/index' });
   },
 });

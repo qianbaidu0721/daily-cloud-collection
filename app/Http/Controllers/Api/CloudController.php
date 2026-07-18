@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\CloudCardService;
 use App\Services\CloudClassifyService;
 use App\Services\LocationService;
+use App\Services\WechatContentSecurityService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,8 @@ class CloudController extends Controller
     public function __construct(
         private readonly LocationService $locationService,
         private readonly CloudCardService $cloudCardService,
-        private readonly CloudClassifyService $cloudClassifyService
+        private readonly CloudClassifyService $cloudClassifyService,
+        private readonly WechatContentSecurityService $contentSecurityService
     ) {}
 
     /**
@@ -69,6 +71,17 @@ class CloudController extends Controller
             return $this->error('今天已经收集过云朵啦，明天再来吧~', 4001);
         }
 
+        $note = trim((string) $request->input('note', ''));
+        if ($note !== '') {
+            $textCheck = $this->contentSecurityService->checkText($note, (string) $user->openid);
+            if (! $textCheck['ok']) {
+                return $this->error(
+                    $textCheck['message'] ?? '备注含有敏感内容，请修改后再提交',
+                    4004
+                );
+            }
+        }
+
         $this->ensurePublicStorageReady();
 
         /** @var UploadedFile $image */
@@ -101,7 +114,7 @@ class CloudController extends Controller
         try {
             $locationCity = $this->resolveLocationCity($request);
 
-            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity): Cloud {
+            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note): Cloud {
                 $cloud = Cloud::create([
                     'user_id' => $user->id,
                     'image_path' => $relativePath,
@@ -110,12 +123,15 @@ class CloudController extends Controller
                     'location_city' => $locationCity,
                     'location_lat' => $request->input('location_lat'),
                     'location_lng' => $request->input('location_lng'),
-                    'note' => $request->input('note'),
+                    'note' => $note !== '' ? $note : null,
                     'cloud_type' => $request->input('cloud_type'),
                     'cloud_type_source' => $request->input('cloud_type_source'),
                     'cloud_type_confidence' => $request->input('cloud_type_confidence'),
                     'collect_date' => $collectDate,
-                    'is_public' => $request->boolean('is_public'),
+                    'is_public' => config('features.social_enabled', true)
+                        ? $request->boolean('is_public')
+                        : false,
+                    'sec_check_status' => $this->contentSecurityService->enabled() ? 'pending' : 'skipped',
                 ]);
 
                 $user->increment('total_days');
@@ -145,6 +161,8 @@ class CloudController extends Controller
 
             return $this->error('保存失败，请稍后重试', 5002, 500);
         }
+
+        $this->dispatchMediaSecCheck($cloud->fresh(), $user);
 
         return $this->success(
             $this->formatCloud($cloud->fresh()),
@@ -321,6 +339,7 @@ class CloudController extends Controller
     {
         $paginator = Cloud::query()
             ->where('is_public', true)
+            ->whereIn('sec_check_status', ['pass', 'skipped'])
             ->orderByDesc('collect_date')
             ->orderByDesc('id')
             ->paginate(15);
@@ -346,7 +365,10 @@ class CloudController extends Controller
      */
     public function publicDetail(Request $request, int $id): JsonResponse
     {
-        $cloud = Cloud::where('id', $id)->where('is_public', true)->first();
+        $cloud = Cloud::where('id', $id)
+            ->where('is_public', true)
+            ->whereIn('sec_check_status', ['pass', 'skipped'])
+            ->first();
 
         if ($cloud === null) {
             return $this->error('云朵不存在或未共享', 40401, 404);
@@ -373,7 +395,13 @@ class CloudController extends Controller
             return $this->error('云朵记录不存在', 40401, 404);
         }
 
-        $cloud->update(['is_public' => (bool) $validated['is_public']]);
+        $makePublic = (bool) $validated['is_public'];
+
+        if ($makePublic && in_array($cloud->sec_check_status, ['risky', 'review'], true)) {
+            return $this->error('内容未通过安全审核，无法共享到广场', 4005);
+        }
+
+        $cloud->update(['is_public' => $makePublic]);
 
         return $this->success(
             $this->formatCloud($cloud->fresh()),
@@ -395,6 +423,7 @@ class CloudController extends Controller
 
         $updatedCount = Cloud::where('user_id', $user->id)
             ->where('is_public', false)
+            ->whereNotIn('sec_check_status', ['risky', 'review'])
             ->update(['is_public' => true]);
 
         return $this->success(
@@ -423,6 +452,7 @@ class CloudController extends Controller
             'cloud_type_confidence' => $cloud->cloud_type_confidence !== null
                 ? (float) $cloud->cloud_type_confidence
                 : null,
+            'sec_check_status' => $cloud->sec_check_status,
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'is_public' => (bool) $cloud->is_public,
             'created_at' => $cloud->created_at?->toDateTimeString(),
@@ -447,6 +477,39 @@ class CloudController extends Controller
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'author_label' => '某位云友',
         ];
+    }
+
+    /**
+     * 提交图片异步内容安全检测
+     */
+    private function dispatchMediaSecCheck(Cloud $cloud, User $user): void
+    {
+        if (! $this->contentSecurityService->enabled()) {
+            return;
+        }
+
+        $path = Storage::disk('public')->url($cloud->image_path);
+        $imageUrl = str_starts_with($path, 'http') ? $path : url($path);
+
+        $result = $this->contentSecurityService->checkMediaAsync(
+            $imageUrl,
+            (string) $user->openid,
+            2
+        );
+
+        if (! $result['ok'] || blank($result['trace_id'])) {
+            Log::warning('Cloud media sec check submit failed', [
+                'cloud_id' => $cloud->id,
+                'message' => $result['message'],
+            ]);
+
+            return;
+        }
+
+        $cloud->update([
+            'sec_check_trace_id' => $result['trace_id'],
+            'sec_check_status' => 'pending',
+        ]);
     }
 
     /**

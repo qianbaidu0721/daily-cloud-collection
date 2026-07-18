@@ -3,6 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatDate, formatHeaderDate } = require('../../utils/util');
+const { syncTabBar } = require('../../utils/tabbar');
+const { isSocialEnabled } = require('../../utils/features');
 
 const TODAY_CACHE_KEY = 'today_cloud_cache';
 const SLOW_LOAD_MS = 2000;
@@ -19,9 +21,12 @@ Page({
     todayCloud: null,
     moodEmoji: '☁️',
     moodDisplayLabel: '平静',
+    socialEnabled: true,
   },
 
   onShow() {
+    syncTabBar(this, '/pages/index/index');
+    this.setData({ socialEnabled: isSocialEnabled() });
     this.initPage();
   },
 
