@@ -16,6 +16,15 @@ server {
 
     charset utf-8;
 
+    # 管理后台 Vue SPA（刷新 /admin/system 等子路由不 404）
+    location = /admin {
+        return 301 /admin/;
+    }
+
+    location ^~ /admin/ {
+        try_files $uri $uri/ /admin/index.html;
+    }
+
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }

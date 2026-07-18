@@ -6,12 +6,17 @@ import { fetchSettings, updateSettings } from '@/api/system'
 const loading = ref(false)
 const saving = ref(false)
 const socialEnabled = ref(true)
+const settingsTableReady = ref(true)
 
 async function loadSettings() {
   loading.value = true
   try {
     const data = await fetchSettings()
     socialEnabled.value = !!data.social_enabled
+    settingsTableReady.value = data.settings_table_ready !== false
+    if (!settingsTableReady.value) {
+      ElMessage.warning('settings 表未就绪，请先在服务器执行 php artisan migrate')
+    }
   } finally {
     loading.value = false
   }
@@ -19,10 +24,17 @@ async function loadSettings() {
 
 async function onSocialChange(value: string | number | boolean) {
   const enabled = !!value
+  if (!settingsTableReady.value) {
+    socialEnabled.value = !enabled
+    ElMessage.error('settings 表未就绪，无法保存，请先执行 php artisan migrate')
+    return
+  }
+
   saving.value = true
   try {
     const data = await updateSettings({ social_enabled: enabled })
     socialEnabled.value = !!data.social_enabled
+    settingsTableReady.value = data.settings_table_ready !== false
     ElMessage.success(enabled ? '已开启广场与共享' : '已关闭广场与共享（小程序将隐藏入口）')
   } catch {
     socialEnabled.value = !enabled
@@ -43,6 +55,16 @@ onMounted(() => {
       <p class="page-desc">管理小程序功能开关，修改后即时生效（用户重新打开小程序后可见）。</p>
     </div>
 
+    <el-alert
+      v-if="!settingsTableReady"
+      type="warning"
+      :closable="false"
+      show-icon
+      title="数据库 settings 表未创建"
+      description="请在服务器项目目录执行：php artisan migrate，然后刷新本页。"
+      class="mb-alert"
+    />
+
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>功能开关</span>
@@ -58,7 +80,7 @@ onMounted(() => {
         </div>
         <el-switch
           v-model="socialEnabled"
-          :disabled="saving"
+          :disabled="saving || !settingsTableReady"
           inline-prompt
           active-text="开"
           inactive-text="关"
@@ -90,6 +112,11 @@ onMounted(() => {
   font-size: 13px;
   color: #909399;
   line-height: 1.5;
+}
+
+.mb-alert {
+  margin-bottom: 16px;
+  max-width: 720px;
 }
 
 .setting-card {

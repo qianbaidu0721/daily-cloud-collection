@@ -14,6 +14,7 @@ export interface ClearCacheResult {
 
 export interface SystemSettings {
   social_enabled: boolean
+  settings_table_ready?: boolean
 }
 
 export function clearCache() {
@@ -25,5 +26,6 @@ export function fetchSettings() {
 }
 
 export function updateSettings(payload: SystemSettings) {
-  return getData<SystemSettings>(request.put('/system/settings', payload))
+  // 使用 POST，避免部分环境对 PUT 支持不佳
+  return getData<SystemSettings>(request.post('/system/settings', payload))
 }

@@ -13,26 +13,27 @@ class FeatureFlagService
 
     private const CACHE_TTL = 86400;
 
-    public function isSocialEnabled(): bool
+    public function isSocialEnabled(bool $fresh = false): bool
     {
         try {
             return $this->getBoolean(
                 self::KEY_SOCIAL_ENABLED,
-                $this->envDefaultSocialEnabled()
+                $this->fallbackSocialEnabled(),
+                $fresh
             );
         } catch (\Throwable $e) {
             Log::warning('FeatureFlagService::isSocialEnabled failed, fallback to default', [
                 'message' => $e->getMessage(),
             ]);
 
-            return $this->envDefaultSocialEnabled();
+            return $this->fallbackSocialEnabled();
         }
     }
 
     public function setSocialEnabled(bool $enabled): void
     {
         if (! $this->settingsTableReady()) {
-            throw new \RuntimeException('settings 表不存在，请先执行 php artisan migrate');
+            throw new \RuntimeException('settings 表不存在，请先在服务器执行：php artisan migrate');
         }
 
         Setting::query()->updateOrCreate(
@@ -43,8 +44,15 @@ class FeatureFlagService
             ]
         );
 
-        $this->forgetCache(self::KEY_SOCIAL_ENABLED);
+        $raw = $enabled ? '1' : '0';
+        $this->writeCache(self::KEY_SOCIAL_ENABLED, $raw);
         config(['features.social_enabled' => $enabled]);
+
+        // 写后回读校验，避免静默失败
+        $saved = Setting::query()->where('key', self::KEY_SOCIAL_ENABLED)->value('value');
+        if ($this->toBool((string) $saved) !== $enabled) {
+            throw new \RuntimeException('设置写入失败，请检查数据库连接与 settings 表');
+        }
     }
 
     /**
@@ -66,10 +74,23 @@ class FeatureFlagService
         $this->forgetCache(self::KEY_SOCIAL_ENABLED);
     }
 
-    private function getBoolean(string $key, bool $default): bool
+    public function settingsTableReady(): bool
+    {
+        try {
+            return Schema::hasTable('settings');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function getBoolean(string $key, bool $default, bool $fresh = false): bool
     {
         if (! $this->settingsTableReady()) {
             return $default;
+        }
+
+        if ($fresh) {
+            return $this->toBool($this->readSettingRaw($key, $default));
         }
 
         $cacheKey = $this->cacheKey($key);
@@ -82,7 +103,7 @@ class FeatureFlagService
             $raw = $this->readSettingRaw($key, $default);
         }
 
-        return filter_var($raw, FILTER_VALIDATE_BOOLEAN);
+        return $this->toBool((string) $raw);
     }
 
     private function readSettingRaw(string $key, bool $default): string
@@ -94,6 +115,15 @@ class FeatureFlagService
         }
 
         return (string) $value;
+    }
+
+    private function writeCache(string $key, string $raw): void
+    {
+        try {
+            Cache::store('file')->put($this->cacheKey($key), $raw, self::CACHE_TTL);
+        } catch (\Throwable) {
+            $this->forgetCache($key);
+        }
     }
 
     private function forgetCache(string $key): void
@@ -110,18 +140,18 @@ class FeatureFlagService
         return 'setting:'.$key;
     }
 
-    private function settingsTableReady(): bool
+    private function toBool(string $raw): bool
     {
-        try {
-            return Schema::hasTable('settings');
-        } catch (\Throwable) {
-            return false;
-        }
+        $normalized = strtolower(trim($raw));
+
+        return in_array($normalized, ['1', 'true', 'on', 'yes'], true);
     }
 
-    private function envDefaultSocialEnabled(): bool
+    /**
+     * 仅使用不会被 runtime 覆盖的兜底配置
+     */
+    private function fallbackSocialEnabled(): bool
     {
-        // 避免被 syncRuntimeConfig 覆盖后的循环依赖：优先读配置文件原始值
-        return filter_var(config('features.social_enabled', true), FILTER_VALIDATE_BOOLEAN);
+        return (bool) config('features.social_enabled_fallback', true);
     }
 }

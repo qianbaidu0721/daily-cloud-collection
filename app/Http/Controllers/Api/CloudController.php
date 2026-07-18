@@ -13,11 +13,13 @@ use App\Services\CloudClassifyService;
 use App\Services\LocationService;
 use App\Services\WechatContentSecurityService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -115,7 +117,7 @@ class CloudController extends Controller
             $locationCity = $this->resolveLocationCity($request);
 
             $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note): Cloud {
-                $cloud = Cloud::create([
+                $payload = [
                     'user_id' => $user->id,
                     'image_path' => $relativePath,
                     'mood' => (int) $request->input('mood'),
@@ -125,14 +127,24 @@ class CloudController extends Controller
                     'location_lng' => $request->input('location_lng'),
                     'note' => $note !== '' ? $note : null,
                     'cloud_type' => $request->input('cloud_type'),
-                    'cloud_type_source' => $request->input('cloud_type_source'),
-                    'cloud_type_confidence' => $request->input('cloud_type_confidence'),
                     'collect_date' => $collectDate,
                     'is_public' => config('features.social_enabled', true)
                         ? $request->boolean('is_public')
                         : false,
-                    'sec_check_status' => $this->contentSecurityService->enabled() ? 'pending' : 'skipped',
-                ]);
+                ];
+
+                if (Schema::hasColumn('clouds', 'cloud_type_source')) {
+                    $payload['cloud_type_source'] = $request->input('cloud_type_source');
+                    $payload['cloud_type_confidence'] = $request->input('cloud_type_confidence');
+                }
+
+                if ($this->hasSecCheckColumn()) {
+                    $payload['sec_check_status'] = $this->contentSecurityService->enabled()
+                        ? 'pending'
+                        : 'skipped';
+                }
+
+                $cloud = Cloud::create($payload);
 
                 $user->increment('total_days');
 
@@ -337,27 +349,39 @@ class CloudController extends Controller
      */
     public function publicPlaza(Request $request): JsonResponse
     {
-        $paginator = Cloud::query()
-            ->where('is_public', true)
-            ->whereIn('sec_check_status', ['pass', 'skipped'])
-            ->orderByDesc('collect_date')
-            ->orderByDesc('id')
-            ->paginate(15);
+        try {
+            $paginator = $this->plazaQuery()
+                ->orderByDesc('collect_date')
+                ->orderByDesc('id')
+                ->paginate(15);
 
-        $items = collect($paginator->items())
-            ->map(fn (Cloud $cloud): array => $this->formatPublicCloud($cloud))
-            ->values()
-            ->all();
+            $items = collect($paginator->items())
+                ->map(fn (Cloud $cloud): array => $this->formatPublicCloud($cloud))
+                ->values()
+                ->all();
 
-        return $this->success([
-            'items' => $items,
-            'pagination' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-            ],
-        ]);
+            return $this->success([
+                'items' => $items,
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ],
+            ]);
+        } catch (QueryException $e) {
+            Log::error('Plaza list query failed', ['message' => $e->getMessage()]);
+
+            return $this->error(
+                '广场加载失败，请确认已执行数据库迁移（php artisan migrate）',
+                5003,
+                500
+            );
+        } catch (\Throwable $e) {
+            Log::error('Plaza list failed', ['message' => $e->getMessage()]);
+
+            return $this->error('广场加载失败，请稍后重试', 5003, 500);
+        }
     }
 
     /**
@@ -365,10 +389,19 @@ class CloudController extends Controller
      */
     public function publicDetail(Request $request, int $id): JsonResponse
     {
-        $cloud = Cloud::where('id', $id)
-            ->where('is_public', true)
-            ->whereIn('sec_check_status', ['pass', 'skipped'])
-            ->first();
+        try {
+            $cloud = $this->plazaQuery()
+                ->where('id', $id)
+                ->first();
+        } catch (QueryException $e) {
+            Log::error('Plaza detail query failed', ['message' => $e->getMessage()]);
+
+            return $this->error(
+                '广场加载失败，请确认已执行数据库迁移（php artisan migrate）',
+                5003,
+                500
+            );
+        }
 
         if ($cloud === null) {
             return $this->error('云朵不存在或未共享', 40401, 404);
@@ -397,7 +430,11 @@ class CloudController extends Controller
 
         $makePublic = (bool) $validated['is_public'];
 
-        if ($makePublic && in_array($cloud->sec_check_status, ['risky', 'review'], true)) {
+        if (
+            $makePublic
+            && $this->hasSecCheckColumn()
+            && in_array((string) $cloud->sec_check_status, ['risky', 'review'], true)
+        ) {
             return $this->error('内容未通过安全审核，无法共享到广场', 4005);
         }
 
@@ -421,10 +458,13 @@ class CloudController extends Controller
             'scope' => ['required', 'in:all'],
         ]);
 
-        $updatedCount = Cloud::where('user_id', $user->id)
-            ->where('is_public', false)
-            ->whereNotIn('sec_check_status', ['risky', 'review'])
-            ->update(['is_public' => true]);
+        $query = Cloud::where('user_id', $user->id)->where('is_public', false);
+
+        if ($this->hasSecCheckColumn()) {
+            $query->whereNotIn('sec_check_status', ['risky', 'review']);
+        }
+
+        $updatedCount = $query->update(['is_public' => true]);
 
         return $this->success(
             ['updated_count' => $updatedCount],
@@ -433,10 +473,41 @@ class CloudController extends Controller
     }
 
     /**
+     * 广场可见云朵查询（兼容未迁移 sec_check 字段的环境）
+     */
+    private function plazaQuery(): Builder
+    {
+        $query = Cloud::query()->where('is_public', true);
+
+        if ($this->hasSecCheckColumn()) {
+            $query->whereIn('sec_check_status', ['pass', 'skipped']);
+        }
+
+        return $query;
+    }
+
+    private function hasSecCheckColumn(): bool
+    {
+        static $ready = null;
+
+        if ($ready === null) {
+            try {
+                $ready = Schema::hasColumn('clouds', 'sec_check_status');
+            } catch (\Throwable) {
+                $ready = false;
+            }
+        }
+
+        return $ready;
+    }
+
+    /**
      * 格式化云朵记录输出（本人可见，含私有字段）
      */
     private function formatCloud(Cloud $cloud): array
     {
+        $collectDate = $cloud->collect_date;
+
         return [
             'id' => $cloud->id,
             'image_path' => $cloud->image_path,
@@ -452,8 +523,10 @@ class CloudController extends Controller
             'cloud_type_confidence' => $cloud->cloud_type_confidence !== null
                 ? (float) $cloud->cloud_type_confidence
                 : null,
-            'sec_check_status' => $cloud->sec_check_status,
-            'collect_date' => $cloud->collect_date->format('Y-m-d'),
+            'sec_check_status' => $cloud->sec_check_status ?? 'skipped',
+            'collect_date' => $collectDate
+                ? (is_string($collectDate) ? $collectDate : $collectDate->format('Y-m-d'))
+                : null,
             'is_public' => (bool) $cloud->is_public,
             'created_at' => $cloud->created_at?->toDateTimeString(),
             'updated_at' => $cloud->updated_at?->toDateTimeString(),
@@ -467,6 +540,8 @@ class CloudController extends Controller
      */
     private function formatPublicCloud(Cloud $cloud): array
     {
+        $collectDate = $cloud->collect_date;
+
         return [
             'id' => $cloud->id,
             'image_url' => Storage::disk('public')->url($cloud->image_path),
@@ -474,7 +549,9 @@ class CloudController extends Controller
             'mood_label' => $cloud->mood_label,
             'location_city' => $cloud->location_city,
             'cloud_type' => $cloud->cloud_type,
-            'collect_date' => $cloud->collect_date->format('Y-m-d'),
+            'collect_date' => $collectDate
+                ? (is_string($collectDate) ? $collectDate : $collectDate->format('Y-m-d'))
+                : null,
             'author_label' => '某位云友',
         ];
     }
@@ -484,7 +561,7 @@ class CloudController extends Controller
      */
     private function dispatchMediaSecCheck(Cloud $cloud, User $user): void
     {
-        if (! $this->contentSecurityService->enabled()) {
+        if (! $this->hasSecCheckColumn() || ! $this->contentSecurityService->enabled()) {
             return;
         }
 

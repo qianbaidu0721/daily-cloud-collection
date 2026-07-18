@@ -33,9 +33,11 @@ class SystemController extends Controller
     public function settings(): JsonResponse
     {
         try {
+            $tableReady = $this->featureFlagService->settingsTableReady();
+
             return $this->success([
-                'social_enabled' => $this->featureFlagService->isSocialEnabled(),
-                'settings_table_ready' => \Illuminate\Support\Facades\Schema::hasTable('settings'),
+                'social_enabled' => $this->featureFlagService->isSocialEnabled(true),
+                'settings_table_ready' => $tableReady,
             ]);
         } catch (\Throwable $e) {
             Log::error('Admin settings read failed', [
@@ -62,7 +64,7 @@ class SystemController extends Controller
             'social_enabled' => ['required', 'boolean'],
         ]);
 
-        $enabled = (bool) $validated['social_enabled'];
+        $enabled = $request->boolean('social_enabled');
 
         try {
             $this->featureFlagService->setSocialEnabled($enabled);
@@ -85,7 +87,8 @@ class SystemController extends Controller
         ]);
 
         return $this->success([
-            'social_enabled' => $enabled,
+            'social_enabled' => $this->featureFlagService->isSocialEnabled(true),
+            'settings_table_ready' => true,
         ], $enabled ? '已开启广场与共享' : '已关闭广场与共享');
     }
 
