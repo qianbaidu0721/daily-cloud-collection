@@ -9,11 +9,14 @@ use App\Models\Cloud;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class CloudController extends Controller
 {
     use ApiResponse;
+
+    private const AUDIT_STATUSES = ['pending', 'pass', 'review', 'risky', 'skipped'];
 
     public function index(Request $request): JsonResponse
     {
@@ -30,6 +33,15 @@ class CloudController extends Controller
 
         if ($request->filled('is_public')) {
             $query->where('is_public', filter_var($request->input('is_public'), FILTER_VALIDATE_BOOLEAN));
+        }
+
+        $auditStatus = $request->input('sec_check_status');
+        if (in_array($auditStatus, self::AUDIT_STATUSES, true)) {
+            if (Schema::hasColumn('clouds', 'sec_check_status')) {
+                $query->where('sec_check_status', $auditStatus);
+            } elseif ($auditStatus !== 'skipped') {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if ($request->filled('mood')) {
@@ -126,6 +138,7 @@ class CloudController extends Controller
             'cloud_type' => $cloud->cloud_type,
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'is_public' => (bool) $cloud->is_public,
+            'sec_check_status' => $cloud->sec_check_status ?? 'skipped',
             'created_at' => $cloud->created_at?->toDateTimeString(),
         ];
     }
@@ -155,6 +168,7 @@ class CloudController extends Controller
             'cloud_type' => $cloud->cloud_type,
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'is_public' => (bool) $cloud->is_public,
+            'sec_check_status' => $cloud->sec_check_status ?? 'skipped',
             'created_at' => $cloud->created_at?->toDateTimeString(),
             'updated_at' => $cloud->updated_at?->toDateTimeString(),
         ];

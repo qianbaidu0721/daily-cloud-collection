@@ -1,4 +1,3 @@
-const api = require('./api');
 const { showSuccess, showFail, showInfo } = require('./toast');
 
 /**
@@ -49,53 +48,6 @@ async function saveCardToAlbum(cardUrl) {
   }
 }
 
-/**
- * 生成分享卡片并预览 / 保存
- * @param {number} cloudId
- * @param {boolean} [force=false]
- */
-async function generateAndPreviewCard(cloudId, force = true) {
-  wx.showLoading({ title: '生成卡片中...', mask: true });
-
-  try {
-    const res = await api.generateCloudCard(cloudId, force);
-    wx.hideLoading();
-
-    const cardUrl = res.data?.card_url;
-    if (!cardUrl) {
-      showFail('卡片生成失败，再试一次~');
-      return null;
-    }
-
-    return new Promise((resolve) => {
-      wx.showActionSheet({
-        itemList: ['预览卡片', '保存到相册'],
-        success: async (sheet) => {
-          if (sheet.tapIndex === 0) {
-            wx.previewImage({ urls: [cardUrl], current: cardUrl });
-            resolve(cardUrl);
-            return;
-          }
-          if (sheet.tapIndex === 1) {
-            await saveCardToAlbum(cardUrl);
-            resolve(cardUrl);
-          }
-        },
-        fail: () => {
-          wx.previewImage({ urls: [cardUrl], current: cardUrl });
-          resolve(cardUrl);
-        },
-      });
-    });
-  } catch (err) {
-    wx.hideLoading();
-    console.error('生成分享卡片失败', err);
-    showFail('卡片生成失败，再试一次~');
-    return null;
-  }
-}
-
 module.exports = {
-  generateAndPreviewCard,
   saveCardToAlbum,
 };

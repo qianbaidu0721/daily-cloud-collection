@@ -5,8 +5,7 @@ const { MSG, showFail, showInfo } = require('../../utils/toast');
 const { buildMonthCalendar, formatCardDate, formatDate, getNavLayout } = require('../../utils/util');
 const { syncTabBar } = require('../../utils/tabbar');
 const { isSocialEnabled } = require('../../utils/features');
-
-const HIGHLIGHT_DATE_KEY = 'list_highlight_date';
+const { getVisibilityLabel } = require('../../utils/visibility');
 const SLOW_LOAD_MS = 2000;
 
 Page({
@@ -127,6 +126,7 @@ Page({
         ...cloud,
         moodEmoji: moodDisplay.emoji,
         moodLabel: moodDisplay.label,
+        visibilityLabel: getVisibilityLabel(cloud),
       } : null,
     });
     this.renderCalendar();
@@ -138,7 +138,7 @@ Page({
 
     try {
       await ensureLogin();
-      const res = await api.getCloudCalendar(year, month);
+      const res = await api.getCloudCalendar(year, month, { silent: true });
 
       const { records = {}, total_days: totalDays = 0 } = res.data || {};
       const cloudMap = records;
@@ -249,12 +249,15 @@ Page({
     }
   },
 
-  goToList() {
-    const { selectedDate } = this.data;
-    if (selectedDate) {
-      wx.setStorageSync(HIGHLIGHT_DATE_KEY, selectedDate);
-    }
-    wx.switchTab({ url: '/pages/list/list' });
+  openSelectedCloud() {
+    const { selectedCloud } = this.data;
+    if (!selectedCloud?.id) return;
+    const app = getApp();
+    app.globalData.selectedCalendarCloud = selectedCloud;
+    wx.switchTab({
+      url: '/pages/list/list',
+      fail: () => { delete app.globalData.selectedCalendarCloud; },
+    });
   },
 
   goCollect() {

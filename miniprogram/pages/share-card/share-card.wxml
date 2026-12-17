@@ -20,6 +20,16 @@
       <text class="page-loading__text">加载中...</text>
     </view>
 
+    <view wx:elif="{{loadFailed}}" class="empty-state-box">
+      <text class="empty-state-box__title">云朵加载失败</text>
+      <view class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
+    </view>
+
+    <view wx:elif="{{cardUrl}}" class="preview-body">
+      <image class="generated-card" src="{{cardUrl}}" mode="widthFix" bindtap="previewCard" />
+      <text class="preview-tip">点击卡片预览大图</text>
+    </view>
+
     <view wx:elif="{{cloud}}" class="preview-body">
       <cloud-card
         layout="large"
@@ -34,7 +44,7 @@
       />
       <view class="preview-meta">
         <text wx:if="{{cloud.cloud_type}}" class="meta-chip">☁️ {{cloud.cloud_type}}</text>
-        <text wx:if="{{socialEnabled}}" class="meta-chip">{{cloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
+        <text wx:if="{{socialEnabled}}" class="meta-chip">{{visibilityLabel}}</text>
       </view>
       <text class="preview-tip">生成后可预览大图或保存到相册</text>
     </view>
@@ -47,9 +57,10 @@
   </scroll-view>
 
   <!-- 底部：仅保留生成按钮，不再放一套假 tabBar -->
-  <view class="bottom-area">
+  <view wx:if="{{cloud}}" class="bottom-area">
     <view class="action-area">
       <button
+        wx:if="{{!cardUrl}}"
         class="btn-generate"
         hover-class="btn-generate--pressed"
         hover-stay-time="100"
@@ -57,8 +68,9 @@
         disabled="{{!cloud || generating}}"
         bindtap="generateCard"
       >
-        ✨ 生成分享卡片
+        生成分享卡片
       </button>
+      <button wx:else class="btn-generate" loading="{{saving}}" disabled="{{saving}}" bindtap="saveCard">保存到相册</button>
     </view>
   </view>
 </view>

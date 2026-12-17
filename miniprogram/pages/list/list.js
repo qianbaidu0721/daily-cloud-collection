@@ -5,6 +5,7 @@ const { MSG, showInfo } = require('../../utils/toast');
 const { formatCardDate, getNavLayout } = require('../../utils/util');
 const { syncTabBar } = require('../../utils/tabbar');
 const { isSocialEnabled } = require('../../utils/features');
+const { getVisibilityLabel } = require('../../utils/visibility');
 
 Page({
   data: {
@@ -32,6 +33,11 @@ Page({
   onShow() {
     syncTabBar(this, '/pages/list/list');
     this.setData({ socialEnabled: isSocialEnabled() });
+    const app = getApp();
+    if (app.globalData.selectedCalendarCloud) {
+      this.setData({ detailCloud: this.enrichItem(app.globalData.selectedCalendarCloud) });
+      delete app.globalData.selectedCalendarCloud;
+    }
     this.resetAndLoad();
   },
 
@@ -64,6 +70,7 @@ Page({
     return {
       ...item,
       is_public: !!item.is_public,
+      visibilityLabel: getVisibilityLabel(item),
       displayDate: formatCardDate(item.collect_date),
       moodEmoji: moodDisplay.emoji,
       moodLabel: moodDisplay.label,
@@ -136,10 +143,11 @@ Page({
 
   previewImage(e) {
     const url = e.currentTarget.dataset.url;
-    const urls = this.data.items.map((item) => item.image_url);
+    if (!url) return;
+    const urls = this.data.items.map((item) => item.image_url).filter(Boolean);
     wx.previewImage({
       current: url,
-      urls: urls.length ? urls : [url],
+      urls: urls.includes(url) ? urls : [url, ...urls],
     });
   },
 
@@ -159,17 +167,17 @@ Page({
       const res = await api.updateCloudVisibility(cloud.id, nextPublic);
       const updated = this.enrichItem(res.data || { ...cloud, is_public: nextPublic });
       const items = this.data.items.map((item) => (
-        item.id === cloud.id ? { ...item, is_public: updated.is_public } : item
+        item.id === cloud.id ? updated : item
       ));
 
       this.setData({
         items,
-        detailCloud: { ...cloud, ...updated },
+        detailCloud: this.data.detailCloud?.id === cloud.id ? updated : this.data.detailCloud,
         privateCount: this.countPrivateItems(items),
         visibilityLoading: false,
       });
 
-      showInfo(nextPublic ? '已共享到广场 🌍' : '已设为仅自己可见 🔒');
+      showInfo(updated.visibilityLabel);
     } catch (err) {
       console.error('切换共享失败', err);
       this.setData({ visibilityLoading: false });
@@ -182,7 +190,7 @@ Page({
 
     wx.showModal({
       title: '一键共享',
-      content: '将您所有的私有云朵共享到广场？备注不会公开。',
+      content: '共享所有符合条件的私有云朵？审核通过后，广场会显示照片、心情和城市。备注仅自己可见。',
       confirmText: '全部共享',
       success: async (res) => {
         if (!res.confirm) return;
@@ -192,7 +200,7 @@ Page({
           const result = await api.batchShareClouds();
           const updatedCount = result.data?.updated_count || 0;
 
-          showInfo(result.msg || MSG.UPDATE_SUCCESS);
+          showInfo(updatedCount > 0 ? `已更新 ${updatedCount} 朵云的公开设置` : (result.msg || MSG.UPDATE_SUCCESS));
 
           if (updatedCount > 0) {
             this.setData({ detailCloud: null });

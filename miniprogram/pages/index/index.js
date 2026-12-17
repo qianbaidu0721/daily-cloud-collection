@@ -5,6 +5,7 @@ const { MSG, showInfo } = require('../../utils/toast');
 const { formatDate, formatHeaderDate } = require('../../utils/util');
 const { syncTabBar } = require('../../utils/tabbar');
 const { isSocialEnabled } = require('../../utils/features');
+const { getVisibilityLabel } = require('../../utils/visibility');
 
 const TODAY_CACHE_KEY = 'today_cloud_cache';
 const SLOW_LOAD_MS = 2000;
@@ -15,9 +16,10 @@ Page({
     isLoading: true,
     loadingSlow: false,
     pageReady: false,
+    loadFailed: false,
+    visibilityLabel: '',
     uploaded: false,
     isFirstTime: false,
-    totalClouds: 0,
     todayCloud: null,
     moodEmoji: '☁️',
     moodDisplayLabel: '平静',
@@ -58,38 +60,49 @@ Page({
   },
 
   async initPage(fromRefresh = false) {
+    if (this._loadingToday) return;
+    this._loadingToday = true;
+    const cached = wx.getStorageSync(TODAY_CACHE_KEY);
+    const hasCachedCloud = cached?.collect_date === formatDate();
     this.setData({
       dateHeader: formatHeaderDate(),
-      isLoading: true,
-      pageReady: false,
+      isLoading: !hasCachedCloud,
+      pageReady: hasCachedCloud,
+      loadFailed: false,
       loadingSlow: false,
     });
     this.startSlowTimer();
 
-    const cached = wx.getStorageSync(TODAY_CACHE_KEY);
-    if (cached && cached.collect_date === formatDate()) {
+    if (hasCachedCloud) {
       this.applyTodayData(cached, true);
     }
 
     try {
       await ensureLogin();
-      await Promise.all([
-        this.loadTodayStatus(fromRefresh),
-        this.loadTotalClouds(),
-      ]);
-      this.setData({
-        isFirstTime: !this.data.uploaded && this.data.totalClouds === 0,
-      });
+      await this.loadTodayStatus(fromRefresh);
+      this.loadTotalClouds();
     } catch (err) {
       console.error('初始化失败', err);
+      this.setData({ loadFailed: true });
     } finally {
+      this._loadingToday = false;
       this.clearSlowTimer();
       this.setData({ isLoading: false, pageReady: true });
     }
   },
 
+  retryLoad() {
+    this.initPage();
+  },
+
+  updateFirstTime(totalClouds) {
+    this.setData({
+      isFirstTime: !this.data.uploaded && totalClouds === 0,
+    });
+  },
+
   async loadTodayStatus(fromRefresh = false) {
-    const res = await api.getTodayStatus();
+    const res = await api.getTodayStatus({ silent: true });
     const { uploaded, cloud } = res.data || {};
 
     if (uploaded && cloud) {
@@ -112,9 +125,9 @@ Page({
 
   async loadTotalClouds() {
     try {
-      const res = await api.getCloudList(1);
+      const res = await api.getCloudList(1, { silent: true });
       const total = res.data?.pagination?.total ?? 0;
-      this.setData({ totalClouds: total });
+      this.updateFirstTime(total);
     } catch {
       // 静默失败，不影响主流程
     }
@@ -125,6 +138,7 @@ Page({
     this.setData({
       uploaded: !!uploaded,
       todayCloud: cloud,
+      visibilityLabel: getVisibilityLabel(cloud),
       moodEmoji: moodDisplay.emoji,
       moodDisplayLabel: moodDisplay.label,
       isFirstTime: false,
@@ -133,12 +147,6 @@ Page({
 
   startUpload() {
     wx.navigateTo({ url: '/pages/upload/upload' });
-  },
-
-  onQuickTap(e) {
-    if (this.data.uploaded) return;
-    const type = e.currentTarget.dataset.type;
-    wx.navigateTo({ url: `/pages/upload/upload?focus=${type}` });
   },
 
   goToList() {

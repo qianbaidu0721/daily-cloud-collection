@@ -1,7 +1,9 @@
 const api = require('../../utils/api');
 const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
-const { generateAndPreviewCard } = require('../../utils/share-card');
+const { saveCardToAlbum } = require('../../utils/share-card');
+const { MSG, showFail } = require('../../utils/toast');
+const { getVisibilityLabel } = require('../../utils/visibility');
 const { getNavLayout } = require('../../utils/util');
 const { isSocialEnabled, loadFeatures } = require('../../utils/features');
 
@@ -15,6 +17,10 @@ Page({
     moodEmoji: '☁️',
     loading: true,
     generating: false,
+    saving: false,
+    loadFailed: false,
+    visibilityLabel: '',
+    cardUrl: '',
     socialEnabled: true,
   },
 
@@ -40,23 +46,28 @@ Page({
   },
 
   async loadCloud(cloudId) {
-    this.setData({ loading: true });
+    this.setData({ loading: true, loadFailed: false });
 
     try {
       await ensureLogin();
-      const res = await api.getCloudDetail(cloudId);
+      const res = await api.getCloudDetail(cloudId, { silent: true });
       const cloud = res.data;
       const moodDisplay = getMoodDisplay(cloud?.mood);
 
       this.setData({
         cloud,
         moodEmoji: moodDisplay.emoji,
+        visibilityLabel: getVisibilityLabel(cloud),
         loading: false,
       });
     } catch (err) {
       console.error('加载云朵失败', err);
-      this.setData({ cloud: null, loading: false });
+      this.setData({ cloud: null, loading: false, loadFailed: err.statusCode !== 404 });
     }
+  },
+
+  retryLoad() {
+    this.loadCloud(this.data.cloudId);
   },
 
   async generateCard() {
@@ -65,9 +76,31 @@ Page({
 
     this.setData({ generating: true });
     try {
-      await generateAndPreviewCard(cloudId, true);
+      const res = await api.generateCloudCard(cloudId, true);
+      if (!res.data?.card_url) {
+        showFail('卡片生成失败，请重试');
+        return;
+      }
+      this.setData({ cardUrl: res.data.card_url });
+    } catch (err) {
+      showFail(err.message || MSG.LOAD_FAIL);
     } finally {
       this.setData({ generating: false });
+    }
+  },
+
+  previewCard() {
+    const url = this.data.cardUrl;
+    if (url) wx.previewImage({ urls: [url], current: url });
+  },
+
+  async saveCard() {
+    if (!this.data.cardUrl || this.data.saving) return;
+    this.setData({ saving: true });
+    try {
+      await saveCardToAlbum(this.data.cardUrl);
+    } finally {
+      this.setData({ saving: false });
     }
   },
 

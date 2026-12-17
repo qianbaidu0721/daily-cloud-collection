@@ -14,14 +14,14 @@
 
   <scroll-view class="calendar-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <!-- 加载中 -->
-    <view wx:if="{{isLoading && calendarCells.length === 0}}" class="page-loading">
+    <view wx:if="{{isLoading && (calendarCells.length === 0 || monthAnimating)}}" class="page-loading">
       <text class="page-loading__icon cloud-loading">☁️</text>
       <text class="page-loading__text">云朵加载中...</text>
       <text wx:if="{{loadingSlow}}" class="page-loading__text page-loading__text--slow">等一等，云朵正在飘来~</text>
     </view>
 
     <!-- 加载失败 -->
-    <view wx:elif="{{loadFailed && calendarCells.length === 0}}" class="empty-state-box">
+    <view wx:elif="{{loadFailed}}" class="empty-state-box">
       <text class="empty-state-box__icon">☁️</text>
       <text class="empty-state-box__title">加载失败了</text>
       <text class="empty-state-box__sub">网络走丢了，检查一下~</text>
@@ -81,7 +81,7 @@
       <view wx:if="{{selectedDate}}" class="preview-section">
         <text class="section-title">{{selectedDisplayDate}}</text>
 
-        <view wx:if="{{selectedHasCloud && selectedCloud}}" class="preview-card" bindtap="goToList">
+        <view wx:if="{{selectedHasCloud && selectedCloud}}" class="preview-card" bindtap="openSelectedCloud">
           <image
             class="preview-thumb"
             src="{{selectedCloud.image_url}}"
@@ -92,11 +92,11 @@
             <view class="preview-meta">
               <text class="preview-mood">{{selectedCloud.moodEmoji}}</text>
               <text class="preview-label">{{selectedCloud.moodLabel}}</text>
-              <text wx:if="{{socialEnabled && selectedCloud.is_public}}" class="preview-public">🌍</text>
+              <text wx:if="{{socialEnabled}}" class="preview-public">{{selectedCloud.visibilityLabel}}</text>
             </view>
             <text wx:if="{{selectedCloud.location_city}}" class="preview-city">📍 {{selectedCloud.location_city}}</text>
             <text wx:if="{{selectedCloud.note}}" class="preview-note">{{selectedCloud.note}}</text>
-            <text class="preview-link">在列表中查看 →</text>
+            <text class="preview-link">查看这朵云 →</text>
             <view class="preview-share-btn" catchtap="goShareCard">✨ 制作分享卡片</view>
           </view>
         </view>
@@ -134,7 +134,6 @@
               <text class="record-date">{{item.displayDate}}</text>
               <text class="record-meta">{{item.moodEmoji}} {{item.moodLabel}}</text>
             </view>
-            <text wx:if="{{socialEnabled && item.is_public}}" class="record-public">🌍</text>
             <text class="record-arrow">›</text>
           </view>
         </view>

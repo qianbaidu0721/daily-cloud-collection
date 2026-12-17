@@ -8,6 +8,7 @@ import {
   updateCloud,
   deleteCloud,
   moodLabel,
+  auditStatusLabel,
   type CloudDetail,
 } from '@/api/clouds'
 
@@ -119,6 +120,7 @@ onMounted(loadCloud)
                 <template v-else>—</template>
               </el-descriptions-item>
               <el-descriptions-item label="云类型">{{ cloud.cloud_type || '—' }}</el-descriptions-item>
+              <el-descriptions-item label="图片审核">{{ auditStatusLabel(cloud.sec_check_status) }}</el-descriptions-item>
               <el-descriptions-item label="用户">
                 <el-button v-if="cloud.user" type="primary" link @click="goUser">
                   {{ cloud.user.nickname || `#${cloud.user_id}` }}

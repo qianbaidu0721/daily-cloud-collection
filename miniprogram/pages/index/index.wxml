@@ -15,11 +15,15 @@
   <!-- 主内容区 -->
   <view wx:else class="main-content fade-in {{pageReady ? 'show' : ''}}">
     <!-- 首次使用空状态 -->
-    <view wx:if="{{isFirstTime && !uploaded}}" class="empty-state-box">
+    <view wx:if="{{loadFailed && !uploaded}}" class="empty-state-box">
+      <text class="empty-state-box__title">暂时无法确认今日记录</text>
+      <view class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
+    </view>
+    <view wx:elif="{{isFirstTime && !uploaded}}" class="empty-state-box">
       <text class="empty-state-box__icon">☁️</text>
       <text class="empty-state-box__title">还没有收集云朵</text>
       <text class="empty-state-box__sub">去拍第一朵云吧 ~</text>
-      <view class="empty-state-box__btn" bindtap="startUpload">去收集</view>
+      <view class="empty-state-box__btn" bindtap="startUpload">拍一朵云</view>
     </view>
 
     <!-- 今日未收集（有历史记录） -->
@@ -31,16 +35,10 @@
         bindtap="startUpload"
       >
         <text class="collect-btn-icon">☁️</text>
-        <text class="collect-btn-text">收集今日云朵</text>
+        <text class="collect-btn-text">拍一朵云</text>
       </view>
       <text class="collect-hint">每天一朵，收藏天空的心情</text>
 
-      <view class="quick-actions">
-        <view class="quick-tag" hover-class="quick-tag-hover" data-type="mood" bindtap="onQuickTap">🌤️ 心情</view>
-        <view class="quick-tag" hover-class="quick-tag-hover" data-type="cloud_type" bindtap="onQuickTap">☁️ 云型</view>
-        <view class="quick-tag" hover-class="quick-tag-hover" data-type="location" bindtap="onQuickTap">📍 位置</view>
-        <view class="quick-tag" hover-class="quick-tag-hover" data-type="note" bindtap="onQuickTap">✏️ 备注</view>
-      </view>
     </view>
 
     <!-- 今日已收集 -->
@@ -55,7 +53,7 @@
           city="{{todayCloud.location_city}}"
           note="{{todayCloud.note}}"
           isPublic="{{todayCloud.is_public}}"
-          showPublicBadge="{{socialEnabled}}"
+          showPublicBadge="{{false}}"
           bind:tap="previewTodayCloud"
         />
       </view>
@@ -64,7 +62,7 @@
         <text wx:if="{{todayCloud.mood}}" class="info-chip">{{moodEmoji}} {{moodDisplayLabel}}</text>
         <text wx:if="{{todayCloud.cloud_type}}" class="info-chip">☁️ {{todayCloud.cloud_type}}</text>
         <text wx:if="{{todayCloud.location_city}}" class="info-chip">📍 {{todayCloud.location_city}}</text>
-        <text class="info-chip" wx:if="{{socialEnabled}}">{{todayCloud.is_public ? '🌍 已共享' : '🔒 仅自己可见'}}</text>
+        <text class="info-chip" wx:if="{{socialEnabled}}">{{visibilityLabel}}</text>
       </view>
 
       <view class="action-row">
@@ -72,6 +70,7 @@
         <view class="action-btn action-btn--primary" bindtap="goShareCard">✨ 制作分享卡片</view>
       </view>
       <text class="preview-hint">点击卡片预览大图</text>
+      <text wx:if="{{loadFailed}}" class="preview-hint" bindtap="retryLoad">更新失败，点击重试</text>
     </view>
   </view>
 </view>

@@ -1,6 +1,20 @@
 import request, { getData } from './request'
 import type { ListQuery, PaginatedResult } from '@/types/api'
 
+export const AUDIT_STATUS_LABELS = {
+  pending: '待审核',
+  pass: '已通过',
+  review: '需复核',
+  risky: '未通过',
+  skipped: '未送审',
+} as const
+
+type AuditStatus = keyof typeof AUDIT_STATUS_LABELS
+
+export function auditStatusLabel(status: AuditStatus): string {
+  return AUDIT_STATUS_LABELS[status] ?? '状态未知'
+}
+
 export interface CloudSummary {
   id: number
   user_id: number
@@ -12,6 +26,7 @@ export interface CloudSummary {
   cloud_type: string | null
   collect_date: string
   is_public: boolean
+  sec_check_status: AuditStatus
   created_at: string | null
 }
 
@@ -37,6 +52,7 @@ export interface CloudDetail {
   cloud_type: string | null
   collect_date: string
   is_public: boolean
+  sec_check_status: AuditStatus
   created_at: string | null
   updated_at: string | null
 }
@@ -44,6 +60,7 @@ export interface CloudDetail {
 export interface CloudListQuery extends ListQuery {
   user_id?: number
   is_public?: boolean | ''
+  sec_check_status?: AuditStatus
   mood?: number | ''
   cloud_type?: string
   collect_date?: string

@@ -3,24 +3,24 @@ const { get, post, patch, uploadCloud, uploadFile } = require('./request');
 /**
  * 查询今日是否已收集
  */
-function getTodayStatus() {
-  return get('/clouds/today');
+function getTodayStatus(options = {}) {
+  return get('/clouds/today', {}, options);
 }
 
 /**
  * 云朵列表（分页）
  * @param {number} page
  */
-function getCloudList(page = 1) {
-  return get('/clouds', { page });
+function getCloudList(page = 1, options = {}) {
+  return get('/clouds', { page }, options);
 }
 
 /**
  * 云朵详情
  * @param {number} id
  */
-function getCloudDetail(id) {
-  return get(`/clouds/${id}`);
+function getCloudDetail(id, options = {}) {
+  return get(`/clouds/${id}`, {}, options);
 }
 
 /**
@@ -68,8 +68,8 @@ async function getAllClouds() {
  * @param {number} year
  * @param {number} month
  */
-function getCloudCalendar(year, month) {
-  return get('/clouds/calendar', { year, month });
+function getCloudCalendar(year, month, options = {}) {
+  return get('/clouds/calendar', { year, month }, options);
 }
 
 /**
@@ -126,7 +126,7 @@ function batchShareClouds() {
  * @param {boolean} [force=false]
  */
 function generateCloudCard(cloudId, force = false) {
-  return post('/clouds/card', { cloud_id: cloudId, force: force ? 1 : 0 }, { loading: false });
+  return post('/clouds/card', { cloud_id: cloudId, force: force ? 1 : 0 }, { silent: true });
 }
 
 /**

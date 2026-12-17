@@ -83,6 +83,15 @@
   align-items: center;
 }
 
+.generated-card {
+  display: block;
+  width: 100%;
+  max-width: 640rpx;
+  height: auto;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+}
+
 .preview-meta {
   display: flex;
   flex-wrap: wrap;

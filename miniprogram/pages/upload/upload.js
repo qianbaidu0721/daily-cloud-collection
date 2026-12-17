@@ -1,8 +1,7 @@
 const api = require('../../utils/api');
 const { ensureLogin } = require('../../utils/auth');
 const { CLOUD_TYPES, MOODS } = require('../../utils/constants');
-const { MSG, showSuccess, showFail, showInfo } = require('../../utils/toast');
-const { showLoading, hideLoading } = require('../../utils/request');
+const { MSG, showSuccess, showInfo } = require('../../utils/toast');
 const { formatDate, getNavLayout } = require('../../utils/util');
 const { isSocialEnabled, loadFeatures } = require('../../utils/features');
 
@@ -30,6 +29,7 @@ Page({
     locationFailed: false,
     canSubmit: false,
     submitting: false,
+    submitError: '',
     isPublic: false,
     socialEnabled: true,
     showUploadProgress: false,
@@ -50,18 +50,6 @@ Page({
       noteFocus: options.focus === 'note',
     });
     this.initPage();
-  },
-
-  onUnload() {
-    this.clearProgressTimer();
-    hideLoading();
-  },
-
-  clearProgressTimer() {
-    if (this._progressTimer) {
-      clearInterval(this._progressTimer);
-      this._progressTimer = null;
-    }
   },
 
   async initPage() {
@@ -126,6 +114,7 @@ Page({
         this.setData({
           tempImagePath: file.tempFilePath,
           canSubmit: true,
+          submitError: '',
           'form.cloud_type': '',
           classifyStatus: 'loading',
           classifyHint: '',
@@ -177,10 +166,8 @@ Page({
       }
       this.setData({
         classifyStatus: 'fail',
-        classifyHint: '识别失败，请手动选择',
+        classifyHint: '',
         showTypePicker: true,
-        cloudTypeSource: 'manual',
-        'form.cloud_type': this.data.form.cloud_type || '其他',
       });
     }
   },
@@ -227,8 +214,11 @@ Page({
     const current = this.data.form.cloud_type;
     const next = current === name ? '' : name;
     const wasAuto = this.data.cloudTypeSource === 'auto';
+    const wasLoading = this.data.classifyStatus === 'loading';
+    if (wasLoading) this._classifyToken += 1;
 
     this.setData({
+      classifyStatus: wasLoading ? 'done' : this.data.classifyStatus,
       'form.cloud_type': next,
       cloudTypeSource: next
         ? (wasAuto && next !== current ? 'auto_corrected' : 'manual')
@@ -324,30 +314,6 @@ Page({
     });
   },
 
-  /** 模拟上传进度 0→100，完成后执行真实上传 */
-  simulateProgress() {
-    return new Promise((resolve) => {
-      this.setData({
-        showUploadProgress: true,
-        uploadProgress: 0,
-        uploadPhase: 'prepare',
-      });
-
-      let progress = 0;
-      this._progressTimer = setInterval(() => {
-        progress += Math.floor(Math.random() * 12) + 8;
-        if (progress >= 100) {
-          progress = 100;
-          this.clearProgressTimer();
-          this.setData({ uploadProgress: 100, uploadPhase: 'uploading' });
-          resolve();
-          return;
-        }
-        this.setData({ uploadProgress: progress });
-      }, 120);
-    });
-  },
-
   async submitUpload() {
     if (this.data.submitting) return;
 
@@ -356,64 +322,66 @@ Page({
       return;
     }
 
-    if (this.data.classifyStatus === 'loading') {
-      showInfo('云型识别中，请稍候');
-      return;
-    }
-
-    const { tempImagePath, form } = this.data;
+    const { tempImagePath, form, cloudTypeSource, classifyConfidence, isPublic } = this.data;
     if (!form.mood) {
       showInfo(MSG.NO_MOOD);
       return;
     }
 
-    this.setData({ submitting: true });
+    this.setData({
+      submitting: true,
+      submitError: '',
+      showUploadProgress: true,
+      uploadProgress: 0,
+      uploadPhase: 'prepare',
+    });
 
     try {
       await ensureLogin();
-      await this.simulateProgress();
-
-      showLoading('正在上传云朵...');
+      this.setData({ uploadPhase: 'uploading' });
 
       const formData = {
         mood: String(form.mood),
         mood_label: form.mood_label,
         collect_date: formatDate(),
         note: form.note || '',
-        is_public: this.data.isPublic ? '1' : '0',
+        is_public: isPublic ? '1' : '0',
       };
 
       if (form.cloud_type) {
         formData.cloud_type = form.cloud_type;
       }
-      if (this.data.cloudTypeSource) {
-        formData.cloud_type_source = this.data.cloudTypeSource;
+      if (form.cloud_type && cloudTypeSource) {
+        formData.cloud_type_source = cloudTypeSource;
       }
-      if (this.data.classifyConfidence > 0 && this.data.cloudTypeSource === 'auto') {
-        formData.cloud_type_confidence = String(this.data.classifyConfidence);
+      if (form.cloud_type && classifyConfidence > 0 && cloudTypeSource === 'auto') {
+        formData.cloud_type_confidence = String(classifyConfidence);
       }
       if (form.location_lat && form.location_lng) {
         formData.location_lat = String(form.location_lat);
         formData.location_lng = String(form.location_lng);
       }
 
-      await api.uploadCloudImage(tempImagePath, formData, { loading: false });
-
-      hideLoading();
+      await api.uploadCloudImage(tempImagePath, formData, {
+        loading: false,
+        silent: true,
+        onProgress: (progress) => this.setData({
+          uploadProgress: progress,
+          uploadPhase: progress === 100 ? 'saving' : 'uploading',
+        }),
+      });
       this.setData({ showUploadProgress: false });
       showSuccess(MSG.UPLOAD_SUCCESS);
 
       setTimeout(() => wx.navigateBack(), 1200);
     } catch (err) {
       console.error('上传失败', err);
-      hideLoading();
-      this.clearProgressTimer();
       this.setData({
         submitting: false,
+        submitError: err.message || MSG.UPLOAD_FAIL,
         showUploadProgress: false,
         uploadProgress: 0,
       });
-      showFail(MSG.UPLOAD_FAIL);
     }
   },
 

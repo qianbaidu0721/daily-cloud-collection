@@ -67,9 +67,11 @@ function request(options) {
     auth = true,
     loading = false,
     retryOn401 = true,
+    silent = false,
   } = options;
 
-  const doRequest = () => new Promise((resolve, reject) => {
+  const reportError = silent ? () => {} : showError;
+  const doRequest = (canRetry = retryOn401) => new Promise((resolve, reject) => {
     const header = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -96,24 +98,26 @@ function request(options) {
 
         // HTTP 401 或未授权
         if (statusCode === 401) {
-          if (retryOn401 && auth) {
-            handleUnauthorized(doRequest).then(resolve).catch(reject);
+          if (canRetry && auth) {
+            handleUnauthorized(() => doRequest(false)).then(resolve).catch(reject);
             return;
           }
-          showError('请先登录');
+          reportError('请先登录');
           reject(new Error('401'));
           return;
         }
 
         if (statusCode >= 400) {
-          showError(body.msg || '网络错误');
-          reject(new Error(body.msg || `HTTP ${statusCode}`));
+          reportError(body.msg || '网络错误');
+          const error = new Error(body.msg || `HTTP ${statusCode}`);
+          error.statusCode = statusCode;
+          reject(error);
           return;
         }
 
         // 业务 code 非 0
         if (body.code !== undefined && body.code !== 0) {
-          showError(body.msg || '操作失败');
+          reportError(body.msg || '操作失败');
           const err = new Error(body.msg || '业务错误');
           err.code = body.code;
           reject(err);
@@ -124,7 +128,7 @@ function request(options) {
       },
       fail: (err) => {
         if (loading) hideLoading();
-        showError(MSG.NETWORK_FAIL);
+        reportError(MSG.NETWORK_FAIL);
         reject(err);
       },
     });
@@ -170,13 +174,15 @@ function uploadFile(url, filePath, formData = {}, options = {}) {
     loading: useLoading = true,
     loadingTitle = '上传中...',
     silent = false,
+    onProgress,
+    retryOn401 = true,
   } = options;
 
   const doUpload = () => new Promise((resolve, reject) => {
     const token = getToken();
     if (useLoading) showLoading(loadingTitle);
 
-    wx.uploadFile({
+    const task = wx.uploadFile({
       url: `${config.baseURL}${url}`,
       filePath,
       name,
@@ -191,15 +197,11 @@ function uploadFile(url, filePath, formData = {}, options = {}) {
         try {
           body = typeof res.data === 'string' ? JSON.parse(res.data) : (res.data || {});
         } catch {
-          if (!silent) {
-            showError(res.statusCode >= 400 ? `上传失败 (${res.statusCode})` : '响应解析失败');
-          }
-          reject(new Error('parse error'));
-          return;
+          body = { msg: res.statusCode >= 400 ? `上传失败 (${res.statusCode})` : '响应解析失败', code: -1 };
         }
 
-        if (res.statusCode === 401) {
-          handleUnauthorized(() => uploadFile(url, filePath, formData, options))
+        if (res.statusCode === 401 && retryOn401) {
+          handleUnauthorized(() => uploadFile(url, filePath, formData, { ...options, retryOn401: false }))
             .then(resolve)
             .catch(reject);
           return;
@@ -225,6 +227,9 @@ function uploadFile(url, filePath, formData = {}, options = {}) {
         reject(err);
       },
     });
+    if (typeof onProgress === 'function') {
+      task.onProgressUpdate(({ progress }) => onProgress(progress));
+    }
   });
 
   return doUpload();
