@@ -2,6 +2,7 @@ const { formatCardDate } = require('../../utils/util');
 
 Component({
   properties: {
+    fitPhoto: Boolean,
     imageUrl: {
       type: String,
       value: '',

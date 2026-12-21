@@ -1,68 +1,63 @@
 <view class="page-share-card">
-  <!-- 顶部：左侧返回（避开右上角胶囊） -->
-  <view class="page-top" style="padding-top: {{statusBarHeight}}px">
-    <view
-      class="top-bar"
-      style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px"
-    >
-      <view class="nav-btn nav-btn--back" hover-class="nav-btn--pressed" bindtap="onClose">
-        <view class="nav-btn__chevron" />
-        <text class="nav-btn__label">返回</text>
-      </view>
-      <text class="page-title">分享卡片</text>
+  <view style="padding-top: {{statusBarHeight}}px">
+    <view class="back-nav page-column" style="height: {{navContentHeight}}px">
+      <view class="back-nav__button" hover-class="main-action--pressed" bindtap="onClose">‹ 返回</view>
+      <text class="back-nav__title">分享卡片</text>
     </view>
   </view>
 
   <!-- 主内容：云朵预览 -->
-  <scroll-view class="content-scroll" scroll-y enhanced show-scrollbar="{{false}}">
-    <view wx:if="{{loading}}" class="page-loading">
-      <text class="page-loading__icon cloud-loading">☁️</text>
-      <text class="page-loading__text">加载中...</text>
-    </view>
-
-    <view wx:elif="{{loadFailed}}" class="empty-state-box">
-      <text class="empty-state-box__title">云朵加载失败</text>
-      <view class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
-    </view>
-
-    <view wx:elif="{{cardUrl}}" class="preview-body">
-      <image class="generated-card" src="{{cardUrl}}" mode="widthFix" bindtap="previewCard" />
-      <text class="preview-tip">点击卡片预览大图</text>
-    </view>
-
-    <view wx:elif="{{cloud}}" class="preview-body">
-      <cloud-card
-        layout="large"
-        showDate="{{true}}"
-        imageUrl="{{cloud.image_url}}"
-        date="{{cloud.collect_date}}"
-        mood="{{moodEmoji}}"
-        city="{{cloud.location_city}}"
-        note="{{cloud.note}}"
-        isPublic="{{cloud.is_public}}"
-        showPublicBadge="{{false}}"
-      />
-      <view class="preview-meta">
-        <text wx:if="{{cloud.cloud_type}}" class="meta-chip">☁️ {{cloud.cloud_type}}</text>
-        <text wx:if="{{socialEnabled}}" class="meta-chip">{{visibilityLabel}}</text>
+  <scroll-view class="page-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="page-column share-body">
+      <view wx:if="{{loading}}" class="page-loading">
+        <text class="page-loading__icon cloud-loading">☁️</text>
+        <text class="page-loading__text">加载中...</text>
       </view>
-      <text class="preview-tip">生成后可预览大图或保存到相册</text>
-    </view>
 
-    <view wx:else class="empty-state-box">
-      <text class="empty-state-box__icon">☁️</text>
-      <text class="empty-state-box__title">云朵不存在</text>
-      <view class="empty-state-box__btn" bindtap="onClose">返回</view>
+      <view wx:elif="{{loadFailed}}" class="empty-state-box">
+        <text class="empty-state-box__title">云朵加载失败</text>
+        <view class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
+      </view>
+
+      <view wx:elif="{{cardUrl}}" class="preview-body">
+        <image class="generated-card" src="{{cardUrl}}" mode="aspectFit" bindtap="previewCard" />
+        <text class="preview-tip">点击卡片预览大图</text>
+      </view>
+
+      <view wx:elif="{{cloud}}" class="preview-body">
+        <cloud-card
+          layout="large"
+          fitPhoto="{{true}}"
+          showDate="{{true}}"
+          imageUrl="{{cloud.image_url}}"
+          date="{{cloud.collect_date}}"
+          mood="{{moodEmoji}}"
+          city="{{cloud.location_city}}"
+          note="{{cloud.note}}"
+          isPublic="{{cloud.is_public}}"
+          showPublicBadge="{{false}}"
+        />
+        <view class="preview-meta">
+          <text wx:if="{{cloud.cloud_type}}" class="meta-chip">☁️ {{cloud.cloud_type}}</text>
+          <text wx:if="{{socialEnabled}}" class="meta-chip">{{visibilityLabel}}</text>
+        </view>
+        <text class="preview-tip">生成后可预览大图或保存到相册</text>
+      </view>
+
+      <view wx:else class="empty-state-box">
+        <text class="empty-state-box__icon">☁️</text>
+        <text class="empty-state-box__title">云朵不存在</text>
+        <view class="empty-state-box__btn" bindtap="onClose">返回</view>
+      </view>
     </view>
   </scroll-view>
 
-  <!-- 底部：仅保留生成按钮，不再放一套假 tabBar -->
-  <view wx:if="{{cloud}}" class="bottom-area">
-    <view class="action-area">
+  <view wx:if="{{cloud}}" class="page-actions">
+    <view class="page-column">
       <button
         wx:if="{{!cardUrl}}"
-        class="btn-generate"
-        hover-class="btn-generate--pressed"
+        class="main-action"
+        hover-class="main-action--pressed"
         hover-stay-time="100"
         loading="{{generating}}"
         disabled="{{!cloud || generating}}"
@@ -70,7 +65,7 @@
       >
         生成分享卡片
       </button>
-      <button wx:else class="btn-generate" loading="{{saving}}" disabled="{{saving}}" bindtap="saveCard">保存到相册</button>
+      <button wx:else class="main-action" loading="{{saving}}" disabled="{{saving}}" bindtap="saveCard">保存到相册</button>
     </view>
   </view>
 </view>

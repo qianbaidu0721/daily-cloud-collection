@@ -1,13 +1,36 @@
 {
-  "source": "codex-clipboard-c2700f2d-5b10-49ca-a8c6-0add658b8ebe.png",
-  "source_size": { "width": 302, "height": 586 },
-  "normalized_canvas": { "width": 750, "height": 1455, "scale": 2.4834437086 },
+  "source": "cloud-ui-design-options.png",
+  "screen": {
+    "x": 730,
+    "y": 273,
+    "width": 336,
+    "height": 766
+  },
+  "coordinates": "relative to the Soft Orbit screen, before device safe-area adjustments",
+  "normalized_canvas": {
+    "width": 750,
+    "height": 1710,
+    "scale": 2.232142857142857
+  },
   "layers": [
-    { "id": "home-header", "type": "vector-text", "source_bbox": { "x": 45, "y": 50, "width": 211, "height": 92 }, "z_index": 2, "notes": "标题、英文副标题和日期" },
-    { "id": "empty-cloud-card", "type": "vector", "source_bbox": { "x": 45, "y": 143, "width": 207, "height": 175 }, "z_index": 3, "notes": "薰衣草到蜜桃渐变卡片" },
-    { "id": "collect-button", "type": "vector-text", "source_bbox": { "x": 45, "y": 331, "width": 207, "height": 36 }, "z_index": 4, "notes": "主操作按钮" },
-    { "id": "stats-row", "type": "vector-text", "source_bbox": { "x": 45, "y": 378, "width": 207, "height": 54 }, "z_index": 3, "notes": "双统计卡" },
-    { "id": "record-cards", "type": "vector-text", "source_bbox": { "x": 45, "y": 439, "width": 207, "height": 100 }, "z_index": 3, "notes": "云朵集和日历回顾入口" },
-    { "id": "tab-bar", "type": "vector-text", "source_bbox": { "x": 34, "y": 504, "width": 234, "height": 65 }, "z_index": 20, "notes": "底部四项导航由现有自定义 tabbar 承载" }
+    {"id":"title","type":"text","source_bbox":{"x":22,"y":47,"width":80,"height":20},"scaled_bbox":{"x":49,"y":105,"width":179,"height":45},"z_index":1,"asset":null,"transparent_required":false},
+    {"id":"kicker","type":"text","source_bbox":{"x":20,"y":96,"width":112,"height":10},"scaled_bbox":{"x":45,"y":214,"width":250,"height":22},"z_index":2,"asset":null,"transparent_required":false},
+    {"id":"date","type":"text","source_bbox":{"x":20,"y":119,"width":135,"height":30},"scaled_bbox":{"x":45,"y":266,"width":301,"height":67},"z_index":3,"asset":null,"transparent_required":false},
+    {"id":"hero","type":"vector","source_bbox":{"x":20,"y":169,"width":296,"height":250},"scaled_bbox":{"x":45,"y":377,"width":661,"height":558},"z_index":4,"asset":null,"transparent_required":false},
+    {"id":"hero-title","type":"text","source_bbox":{"x":40,"y":193,"width":208,"height":24},"scaled_bbox":{"x":89,"y":431,"width":464,"height":54},"z_index":5,"asset":null,"transparent_required":false},
+    {"id":"hero-line","type":"text","source_bbox":{"x":40,"y":229,"width":110,"height":14},"scaled_bbox":{"x":89,"y":511,"width":246,"height":31},"z_index":6,"asset":null,"transparent_required":false},
+    {"id":"cloud","type":"bitmap","source_bbox":{"x":184,"y":232,"width":116,"height":88},"scaled_bbox":{"x":411,"y":518,"width":259,"height":196},"z_index":7,"asset":"assets/illustrations/illustration-hero-cloud-01.png","transparent_required":true},
+    {"id":"button","type":"vector","source_bbox":{"x":20,"y":437,"width":296,"height":51},"scaled_bbox":{"x":45,"y":975,"width":661,"height":114},"z_index":8,"asset":null,"transparent_required":false},
+    {"id":"button-title","type":"text","source_bbox":{"x":128,"y":455,"width":80,"height":18},"scaled_bbox":{"x":286,"y":1016,"width":179,"height":40},"z_index":9,"asset":null,"transparent_required":false},
+    {"id":"stats-left","type":"vector","source_bbox":{"x":20,"y":506,"width":143,"height":75},"scaled_bbox":{"x":45,"y":1129,"width":319,"height":167},"z_index":10,"asset":null,"transparent_required":false},
+    {"id":"stats-right","type":"vector","source_bbox":{"x":173,"y":506,"width":143,"height":75},"scaled_bbox":{"x":386,"y":1129,"width":319,"height":167},"z_index":11,"asset":null,"transparent_required":false},
+    {"id":"stats-number","type":"text","source_bbox":{"x":34,"y":524,"width":30,"height":18},"scaled_bbox":{"x":76,"y":1170,"width":67,"height":40},"z_index":12,"asset":null,"transparent_required":false},
+    {"id":"stats-label","type":"text","source_bbox":{"x":34,"y":554,"width":52,"height":10},"scaled_bbox":{"x":76,"y":1237,"width":116,"height":22},"z_index":13,"asset":null,"transparent_required":false},
+    {"id":"days","type":"text","source_bbox":{"x":187,"y":524,"width":30,"height":18},"scaled_bbox":{"x":417,"y":1170,"width":67,"height":40},"z_index":14,"asset":null,"transparent_required":false},
+    {"id":"days-label","type":"text","source_bbox":{"x":187,"y":554,"width":52,"height":10},"scaled_bbox":{"x":417,"y":1237,"width":116,"height":22},"z_index":15,"asset":null,"transparent_required":false},
+    {"id":"records","type":"vector","source_bbox":{"x":20,"y":595,"width":296,"height":97},"scaled_bbox":{"x":45,"y":1328,"width":661,"height":217},"z_index":16,"asset":null,"transparent_required":false},
+    {"id":"record-one","type":"vector","source_bbox":{"x":32,"y":616,"width":272,"height":40},"scaled_bbox":{"x":71,"y":1375,"width":607,"height":89},"z_index":17,"asset":null,"transparent_required":false},
+    {"id":"record-two","type":"vector","source_bbox":{"x":32,"y":665,"width":272,"height":27},"scaled_bbox":{"x":71,"y":1484,"width":607,"height":60},"z_index":18,"asset":null,"transparent_required":false},
+    {"id":"tabbar","type":"vector","source_bbox":{"x":0,"y":692,"width":336,"height":74},"scaled_bbox":{"x":0,"y":1545,"width":750,"height":165},"z_index":19,"asset":null,"transparent_required":false}
   ]
 }

@@ -122,14 +122,14 @@ function getNavLayout() {
   const sys = wx.getSystemInfoSync();
   const menu = wx.getMenuButtonBoundingClientRect();
   const statusBarHeight = sys.statusBarHeight || 20;
-  const hasValidMenu = menu && menu.width > 0 && menu.left > 0;
+  const hasValidMenu = menu && menu.width > 0 && menu.left > 0 && menu.height > 0 && menu.top >= statusBarHeight;
 
   const gap = hasValidMenu ? menu.top - statusBarHeight : 4;
   const menuHeight = hasValidMenu ? menu.height : 32;
   const menuLeft = hasValidMenu ? menu.left : sys.windowWidth - 87 - 7;
 
-  const navBarHeight = statusBarHeight + menuHeight + gap;
-  const navContentHeight = menuHeight;
+  const navContentHeight = menuHeight + 2 * gap;
+  const navBarHeight = statusBarHeight + navContentHeight;
   const navPaddingRight = hasValidMenu
     ? sys.windowWidth - menuLeft
     : 87 + 7;

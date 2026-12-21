@@ -19,7 +19,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 14rpx;
+  min-width: 0;
   margin: 12rpx 10rpx 10rpx;
   border-radius: 24rpx;
   transition: background 0.2s ease;
@@ -30,18 +30,18 @@
 }
 
 .tab-icon {
-  width: 42rpx;
-  height: 42rpx;
+  width: 52rpx;
+  height: 52rpx;
 }
 
 .tab-text {
   margin-top: 4rpx;
-  font-size: 20rpx;
-  color: #908CA8;
+  font-size: 23rpx;
+  color: #716E8B;
   line-height: 1.2;
 }
 
 .tab-text.active {
-  color: #4B458F;
+  color: #594EB1;
   font-weight: 600;
 }

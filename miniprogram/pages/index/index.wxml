@@ -1,8 +1,7 @@
 <view class="page-index">
-  <view class="header" style="padding-top: {{statusBarHeight}}px">
+  <view class="header page-column" style="padding-top: {{statusBarHeight}}px">
     <view class="header-topline" style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="page-title">今天的云</text>
-      <text class="header-spark">✣</text>
     </view>
     <text class="header-kicker">DAILY COLLECTION</text>
     <text class="date-text">{{dateHeader}}</text>
@@ -14,7 +13,7 @@
     <text wx:if="{{loadingSlow}}" class="page-loading__text page-loading__text--slow">等一等，云朵正在飘来~</text>
   </view>
 
-  <view wx:else class="main-content fade-in {{pageReady ? 'show' : ''}}">
+  <view wx:else class="main-content page-column tab-content fade-in {{pageReady ? 'show' : ''}}">
     <view wx:if="{{loadFailed && !uploaded}}" class="empty-cloud-card empty-cloud-card--error">
       <text class="empty-cloud-card__title">暂时无法确认今日记录</text>
       <text class="empty-cloud-card__sub">请重新加载后再试一次</text>
@@ -24,12 +23,8 @@
     <block wx:elif="{{!uploaded}}">
       <view class="empty-cloud-card" bindtap="startUpload">
         <text class="empty-cloud-card__title">还没有收集今天的云</text>
-        <text class="empty-cloud-card__sub">去天空，留下片刻</text>
-        <view class="cloud-art" aria-label="云朵装饰">
-          <view class="cloud-art__base"></view>
-          <view class="cloud-art__bubble cloud-art__bubble--left"></view>
-          <view class="cloud-art__bubble cloud-art__bubble--right"></view>
-        </view>
+        <text class="empty-cloud-card__sub">拍下天空，留下心情</text>
+        <image class="cloud-art" src="/assets/illustrations/illustration-hero-cloud-01.png" mode="aspectFit" aria-hidden="true" />
       </view>
       <view class="collect-cta" bindtap="startUpload">去拍一朵云</view>
     </block>
@@ -57,6 +52,7 @@
       </view>
       <view class="collect-cta collect-cta--uploaded" bindtap="goShareCard">✨ 制作分享卡片</view>
       <text class="preview-hint" bindtap="previewTodayCloud">点击卡片预览大图</text>
+      <text wx:if="{{loadFailed}}" class="preview-hint" bindtap="retryLoad">更新失败，点击重试</text>
     </block>
 
     <view class="stats-strip">
@@ -70,21 +66,23 @@
       </view>
     </view>
 
-    <view class="record-card" bindtap="goToList">
-      <view class="record-icon record-icon--cloud"></view>
-      <view class="record-copy">
-        <text class="record-title">云朵集</text>
-        <text class="record-sub">查看全部收藏</text>
+    <view class="record-group">
+      <view class="record-card" bindtap="goToList">
+        <view class="record-icon record-icon--cloud"></view>
+        <view class="record-copy">
+          <text class="record-title">云朵集</text>
+          <text class="record-sub">查看全部收藏</text>
+        </view>
+        <text class="record-arrow">›</text>
       </view>
-      <text class="record-arrow">›</text>
-    </view>
-    <view class="record-card" bindtap="goToCalendar">
-      <view class="record-icon record-icon--calendar"></view>
-      <view class="record-copy">
-        <text class="record-title">日历回顾</text>
-        <text class="record-sub">打开月度日历</text>
+      <view class="record-card" bindtap="goToCalendar">
+        <view class="record-icon record-icon--calendar"></view>
+        <view class="record-copy">
+          <text class="record-title">日历回顾</text>
+          <text class="record-sub">打开月度日历</text>
+        </view>
+        <text class="record-arrow">›</text>
       </view>
-      <text class="record-arrow">›</text>
     </view>
   </view>
 </view>

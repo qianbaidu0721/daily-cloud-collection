@@ -1,163 +1,160 @@
 <view class="page-upload">
-  <!-- 顶部 -->
-  <view class="upload-header" style="padding-top: {{statusBarHeight}}px">
-    <view
-      class="header-bar"
-      style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px"
-    >
-      <view class="nav-btn nav-btn--back" hover-class="nav-btn--pressed" bindtap="onClose">
-        <view class="nav-btn__chevron" />
-        <text class="nav-btn__label">返回</text>
-      </view>
-      <text class="header-title">收集今日云朵</text>
+  <view style="padding-top: {{statusBarHeight}}px">
+    <view class="back-nav page-column" style="height: {{navContentHeight}}px">
+      <view class="back-nav__button" hover-class="main-action--pressed" bindtap="onClose">‹ 返回</view>
+      <text class="back-nav__title">收集今日云朵</text>
     </view>
   </view>
 
   <scroll-view
-    class="upload-scroll"
+    class="page-scroll"
     scroll-y
     enhanced
     show-scrollbar="{{false}}"
   >
-    <!-- 图片选择 -->
-    <view class="section">
-      <view class="image-picker" bindtap="chooseImage">
-        <block wx:if="{{tempImagePath}}">
-          <image class="preview-image" src="{{tempImagePath}}" mode="aspectFill" />
-          <view class="image-remove" catchtap="removeImage">✕</view>
-        </block>
+    <view class="page-column upload-body">
+      <!-- 图片选择 -->
+      <view class="section">
+        <view class="image-picker" bindtap="chooseImage">
+          <block wx:if="{{tempImagePath}}">
+            <image class="preview-image" src="{{tempImagePath}}" mode="aspectFill" />
+            <view class="image-remove" catchtap="removeImage">✕</view>
+          </block>
+          <block wx:else>
+            <text class="picker-plus">+</text>
+            <text class="picker-hint">点击选择照片</text>
+          </block>
+        </view>
+      </view>
+
+      <!-- 心情 -->
+      <view class="section">
+        <text class="section-label">今天的心情</text>
+        <view class="mood-options">
+          <view
+            wx:for="{{moods}}"
+            wx:key="value"
+            class="mood-item"
+            data-value="{{item.value}}"
+            data-label="{{item.label}}"
+            bindtap="onMoodSelect"
+          >
+            <view class="mood-emoji {{form.mood === item.value ? 'active' : ''}}">
+              <text>{{item.emoji}}</text>
+            </view>
+            <text class="mood-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 云类型（自动识别） -->
+      <view class="section">
+        <view class="section-label-row">
+          <text class="section-label section-label-inline">云型（选填）</text>
+          <text
+            wx:if="{{tempImagePath && classifyStatus !== 'loading'}}"
+            class="section-action"
+            bindtap="retryClassify"
+          >重新识别</text>
+        </view>
+
+        <view wx:if="{{!tempImagePath}}" class="type-idle">选图后自动识别云型</view>
+
         <block wx:else>
-          <text class="picker-plus">+</text>
-          <text class="picker-hint">点击选择照片</text>
+          <view wx:if="{{classifyStatus === 'loading'}}" class="type-loading">正在识别，可以手选或直接提交</view>
+          <view class="type-result" wx:if="{{form.cloud_type}}">
+            <view class="type-result-main">
+              <text class="type-result-name">{{form.cloud_type}}</text>
+              <text class="type-result-badge" wx:if="{{cloudTypeSource === 'auto'}}">AI</text>
+              <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'auto_corrected'}}">已修正</text>
+              <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'manual' || cloudTypeSource === 'fallback'}}">手动</text>
+            </view>
+            <text class="type-result-meta" wx:if="{{classifyConfidence > 0 && cloudTypeSource === 'auto'}}">
+              置信度 {{classifyConfidencePercent}}%
+            </text>
+            <text class="type-result-hint" wx:if="{{classifyHint}}">{{classifyHint}}</text>
+            <text class="type-result-toggle" bindtap="toggleTypePicker">
+              {{showTypePicker ? '收起选项' : '改一下'}}
+            </text>
+          </view>
+
+          <view wx:elif="{{classifyStatus === 'fail'}}" class="type-idle">识别失败，请手动选择</view>
+
+          <view wx:if="{{cloudTypesLoading}}" class="type-loading">加载云类型...</view>
+          <scroll-view
+            wx:elif="{{showTypePicker || !form.cloud_type || classifyStatus === 'loading'}}"
+            class="type-scroll"
+            scroll-x
+            enhanced
+            show-scrollbar="{{false}}"
+          >
+            <view class="type-row">
+              <view
+                wx:for="{{cloudTypes}}"
+                wx:key="code"
+                class="type-chip {{form.cloud_type === item.name ? 'active' : ''}}"
+                data-name="{{item.name}}"
+                bindtap="onTypeSelect"
+              >{{item.name}}</view>
+            </view>
+          </scroll-view>
         </block>
       </view>
-    </view>
 
-    <!-- 心情 -->
-    <view class="section">
-      <text class="section-label">今天的心情</text>
-      <view class="mood-options">
-        <view
-          wx:for="{{moods}}"
-          wx:key="value"
-          class="mood-item"
-          data-value="{{item.value}}"
-          data-label="{{item.label}}"
-          bindtap="onMoodSelect"
-        >
-          <view class="mood-emoji {{form.mood === item.value ? 'active' : ''}}">
-            <text>{{item.emoji}}</text>
+      <!-- 位置 -->
+      <view class="section">
+        <text class="section-label">位置（选填）</text>
+        <view class="location-row">
+          <view class="location-text" bindtap="onLocationTap">
+            <text wx:if="{{locationLoading}}">正在获取位置...</text>
+            <text wx:elif="{{locationFailed}}">点击选择位置</text>
+            <text wx:else>{{locationDisplay}}</text>
           </view>
-          <text class="mood-label">{{item.label}}</text>
+          <text class="location-refresh" bindtap="fetchLocation">🔄</text>
         </view>
       </view>
-    </view>
 
-    <!-- 云类型（自动识别） -->
-    <view class="section">
-      <view class="section-label-row">
-        <text class="section-label section-label-inline">云型（选填）</text>
-        <text
-          wx:if="{{tempImagePath && classifyStatus !== 'loading'}}"
-          class="section-action"
-          bindtap="retryClassify"
-        >重新识别</text>
+      <!-- 备注 -->
+      <view class="section">
+        <text class="section-label">一句话心情（选填）</text>
+        <view class="note-wrap">
+          <textarea
+            class="note-input"
+            placeholder="记录此刻的心情..."
+            maxlength="200"
+            value="{{form.note}}"
+            focus="{{noteFocus}}"
+            bindinput="onNoteInput"
+          />
+          <text class="note-count">{{noteLength}}/200</text>
+        </view>
       </view>
 
-      <view wx:if="{{!tempImagePath}}" class="type-idle">选图后自动识别云型</view>
-
-      <block wx:else>
-        <view wx:if="{{classifyStatus === 'loading'}}" class="type-loading">正在识别，可以手选或直接提交</view>
-        <view class="type-result" wx:if="{{form.cloud_type}}">
-          <view class="type-result-main">
-            <text class="type-result-name">{{form.cloud_type}}</text>
-            <text class="type-result-badge" wx:if="{{cloudTypeSource === 'auto'}}">AI</text>
-            <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'auto_corrected'}}">已修正</text>
-            <text class="type-result-badge muted" wx:elif="{{cloudTypeSource === 'manual' || cloudTypeSource === 'fallback'}}">手动</text>
+      <!-- 共享到广场 -->
+      <view class="section" wx:if="{{socialEnabled}}">
+        <view class="share-row">
+          <view class="share-text">
+            <text class="section-label share-label">共享到广场</text>
+            <text class="share-hint">审核通过后，广场会显示照片、心情和城市。备注仅自己可见。</text>
           </view>
-          <text class="type-result-meta" wx:if="{{classifyConfidence > 0 && cloudTypeSource === 'auto'}}">
-            置信度 {{classifyConfidencePercent}}%
-          </text>
-          <text class="type-result-hint" wx:if="{{classifyHint}}">{{classifyHint}}</text>
-          <text class="type-result-toggle" bindtap="toggleTypePicker">
-            {{showTypePicker ? '收起选项' : '改一下'}}
-          </text>
+          <switch checked="{{isPublic}}" color="#6C63C6" bindchange="onPublicToggle" />
         </view>
-
-        <view wx:elif="{{classifyStatus === 'fail'}}" class="type-idle">识别失败，请手动选择</view>
-
-        <view wx:if="{{cloudTypesLoading}}" class="type-loading">加载云类型...</view>
-        <scroll-view
-          wx:elif="{{showTypePicker || !form.cloud_type || classifyStatus === 'loading'}}"
-          class="type-scroll"
-          scroll-x
-          enhanced
-          show-scrollbar="{{false}}"
-        >
-          <view class="type-row">
-            <view
-              wx:for="{{cloudTypes}}"
-              wx:key="code"
-              class="type-chip {{form.cloud_type === item.name ? 'active' : ''}}"
-              data-name="{{item.name}}"
-              bindtap="onTypeSelect"
-            >{{item.name}}</view>
-          </view>
-        </scroll-view>
-      </block>
-    </view>
-
-    <!-- 位置 -->
-    <view class="section">
-      <text class="section-label">位置（选填）</text>
-      <view class="location-row">
-        <view class="location-text" bindtap="onLocationTap">
-          <text wx:if="{{locationLoading}}">正在获取位置...</text>
-          <text wx:elif="{{locationFailed}}">点击选择位置</text>
-          <text wx:else>{{locationDisplay}}</text>
-        </view>
-        <text class="location-refresh" bindtap="fetchLocation">🔄</text>
-      </view>
-    </view>
-
-    <!-- 备注 -->
-    <view class="section">
-      <text class="section-label">一句话心情（选填）</text>
-      <view class="note-wrap">
-        <textarea
-          class="note-input"
-          placeholder="记录此刻的心情..."
-          maxlength="200"
-          value="{{form.note}}"
-          focus="{{noteFocus}}"
-          bindinput="onNoteInput"
-        />
-        <text class="note-count">{{noteLength}}/200</text>
-      </view>
-    </view>
-
-    <!-- 共享到广场 -->
-    <view class="section" wx:if="{{socialEnabled}}">
-      <view class="share-row">
-        <view class="share-text">
-          <text class="section-label share-label">共享到广场</text>
-          <text class="share-hint">审核通过后，广场会显示照片、心情和城市。备注仅自己可见。</text>
-        </view>
-        <switch checked="{{isPublic}}" color="#6C63C6" bindchange="onPublicToggle" />
       </view>
     </view>
   </scroll-view>
 
   <!-- 底部提交 -->
-  <view class="submit-bar">
-    <text wx:if="{{submitError}}" class="submit-error">{{submitError}}</text>
-    <view
-      class="submit-btn {{canSubmit && !submitting ? '' : 'disabled'}}"
-      hover-class="submit-btn-hover"
-      catchtap="submitUpload"
-    >
-      <text wx:if="{{submitting}}">提交中...</text>
-      <text wx:else>提交收集</text>
+  <view class="page-actions">
+    <view class="page-column">
+      <text wx:if="{{submitError}}" class="submit-error">{{submitError}}</text>
+      <view
+        class="main-action {{canSubmit && !submitting ? '' : 'disabled'}}"
+        hover-class="main-action--pressed"
+        catchtap="submitUpload"
+      >
+        <text wx:if="{{submitting}}">提交中...</text>
+        <text wx:else>提交收集</text>
+      </view>
     </view>
   </view>
 

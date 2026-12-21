@@ -1,18 +1,18 @@
 <view class="page-calendar">
   <!-- 顶部：状态栏 + 胶囊占位，月份切换在下方独立一行 -->
   <view class="page-header" style="padding-top: {{statusBarHeight}}px">
-    <view class="capsule-gap" style="height: {{navContentHeight}}px" />
-    <view class="month-bar">
-      <text class="month-arrow month-arrow--left" bindtap="prevMonth">◀</text>
+    <view class="calendar-title page-column" style="height: {{navContentHeight}}px">云朵日历</view>
+    <view class="month-bar page-column">
+      <text class="month-arrow month-arrow--left" aria-label="上个月" bindtap="prevMonth">‹</text>
       <view class="month-center">
         <text class="month-title">{{year}}年{{month}}月</text>
         <text wx:if="{{!isCurrentMonth}}" class="month-today" bindtap="goToToday">今天</text>
       </view>
-      <text class="month-arrow month-arrow--right" bindtap="nextMonth">▶</text>
+      <text class="month-arrow month-arrow--right" aria-label="下个月" bindtap="nextMonth">›</text>
     </view>
   </view>
 
-  <scroll-view class="calendar-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+  <scroll-view class="page-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <!-- 加载中 -->
     <view wx:if="{{isLoading && (calendarCells.length === 0 || monthAnimating)}}" class="page-loading">
       <text class="page-loading__icon cloud-loading">☁️</text>
@@ -28,7 +28,7 @@
       <view class="empty-state-box__btn" bindtap="retryLoad">点击重试</view>
     </view>
 
-    <view wx:else class="calendar-body {{isLoading ? 'calendar-body--loading' : ''}}">
+    <view wx:else class="calendar-body page-column tab-content {{isLoading ? 'calendar-body--loading' : ''}}">
       <!-- 日历卡片 -->
       <view class="calendar-card">
         <view class="weekday-row">
@@ -70,15 +70,8 @@
         </view>
       </view>
 
-      <!-- 某月无记录空状态 -->
-      <view wx:if="{{!isLoading && monthCloudCount === 0}}" class="month-empty">
-        <text class="month-empty__icon">☁️</text>
-        <text class="month-empty__text">这个月还没有收集云朵哦</text>
-        <view class="month-empty__btn" bindtap="goCollect">去收集</view>
-      </view>
-
       <!-- 选中日预览 -->
-      <view wx:if="{{selectedDate}}" class="preview-section">
+      <view wx:if="{{selectedDate && monthCloudCount > 0}}" class="preview-section">
         <text class="section-title">{{selectedDisplayDate}}</text>
 
         <view wx:if="{{selectedHasCloud && selectedCloud}}" class="preview-card" bindtap="openSelectedCloud">
@@ -117,8 +110,8 @@
         <text class="section-title">本月记录</text>
 
         <view wx:if="{{monthCloudList.length === 0 && !isLoading}}" class="records-empty">
-          <text>还没有云朵记录，去拍第一朵云吧 ~</text>
-          <view class="month-empty__btn records-empty__btn" bindtap="goCollect">去收集</view>
+          <text>{{selectedDisplayDate ? selectedDisplayDate + ' 还没有收集云朵' : '这个月还没有收集云朵'}}</text>
+          <view class="month-empty__btn records-empty__btn" bindtap="goCollect">去收集今日云朵</view>
         </view>
 
         <view wx:else class="records-list">

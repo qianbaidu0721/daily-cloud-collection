@@ -1,6 +1,6 @@
 <!-- 云朵卡片 -->
 <view class="cloud-card cloud-card--{{layout}}" bindtap="onTap">
-  <view class="cloud-card__image-wrap">
+  <view class="cloud-card__image-wrap {{fitPhoto ? 'fit-photo' : ''}}">
     <!-- 加载占位 / 失败重试 -->
     <view wx:if="{{!imageLoaded && !imageError}}" class="img-placeholder">
       <text class="img-placeholder__icon">☁️</text>
@@ -14,7 +14,7 @@
       wx:if="{{displayUrl && !imageError}}"
       class="cloud-card__image {{imageLoaded ? '' : 'cloud-card__image--hidden'}}"
       src="{{displayUrl}}"
-      mode="widthFix"
+      mode="{{fitPhoto ? 'aspectFit' : 'aspectFill'}}"
       lazy-load
       bindload="onImageLoad"
       binderror="onImageError"

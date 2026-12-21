@@ -12,13 +12,13 @@
     "navigationBarTitleText": "云屿集",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F0F4F8",
+    "backgroundColor": "#EEF0FB",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
     "custom": true,
-    "color": "#A9BBC3",
-    "selectedColor": "#63B9D5",
+    "color": "#716E8B",
+    "selectedColor": "#594EB1",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",
     "list": [
