@@ -5,25 +5,25 @@
 
 /* ========== CSS 变量 ========== */
 page {
-  --primary: #7EC8E3;
-  --primary-light: #B5DFF0;
-  --primary-dark: #5BB5D8;
-  --secondary: #F5C6A0;
-  --secondary-light: #FBE8D6;
-  --bg-page: #F0F4F8;
-  --bg-card: #FFFFFF;
-  --bg-muted: #F7F9FB;
-  --text-primary: #3D4A5A;
-  --text-secondary: #8A9AA8;
-  --border-light: #E8EDF2;
-  --shadow-card: 0 4rpx 20rpx rgba(126, 200, 227, 0.15);
-  --radius-card: 16rpx;
-  --radius-tag: 8rpx;
+  --primary: #2D6675;
+  --primary-light: #A9D3D1;
+  --primary-dark: #1E4B5B;
+  --secondary: #E7A66C;
+  --secondary-light: #F7E3CF;
+  --bg-page: #F6F2EB;
+  --bg-card: #FFFDF9;
+  --bg-muted: #F0ECE4;
+  --text-primary: #173246;
+  --text-secondary: #71818A;
+  --border-light: #E5DED3;
+  --shadow-card: 0 12rpx 32rpx rgba(35, 65, 74, 0.08);
+  --radius-card: 26rpx;
+  --radius-tag: 999rpx;
   --font-base: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
 
   /* 字号规范 */
-  --text-xl: 40rpx;
-  --text-lg: 32rpx;
+  --text-xl: 46rpx;
+  --text-lg: 34rpx;
   --text-base: 28rpx;
   --text-sm: 24rpx;
 
@@ -40,6 +40,27 @@ page {
   font-weight: 400;
   box-sizing: border-box;
   line-height: 1.5;
+}
+
+/* 云屿集新版视觉基线 */
+page {
+  background: var(--bg-page);
+}
+
+button {
+  letter-spacing: 0;
+}
+
+.empty-state-box__btn,
+.btn-primary {
+  background: var(--primary);
+  border-radius: 999rpx;
+  box-shadow: 0 10rpx 24rpx rgba(45, 102, 117, 0.18);
+}
+
+.empty-state-box__btn:active,
+.btn-primary:active {
+  transform: translateY(2rpx);
 }
 
 /* ========== 基础重置 ========== */

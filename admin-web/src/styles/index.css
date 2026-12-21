@@ -4,6 +4,20 @@
   box-sizing: border-box;
 }
 
+:root {
+  --el-color-primary: #2d6675;
+  --el-color-primary-light-3: #6695a0;
+  --el-color-primary-light-5: #9dbdc3;
+  --el-color-primary-light-7: #d2e1e2;
+  --el-color-primary-light-9: #edf5f4;
+  --el-color-success: #6d9d79;
+  --el-border-radius-base: 12px;
+  --el-border-radius-small: 9px;
+  --el-border-color: #e5ded3;
+  --el-bg-color-page: #f6f2eb;
+  --el-fill-color-light: #f4f0e8;
+}
+
 html,
 body,
 #app {
@@ -19,4 +33,16 @@ body,
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  background: #f6f2eb;
+  color: #173246;
+}
+
+.el-card {
+  border: 1px solid #e7e0d6;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(35, 65, 74, 0.06) !important;
+}
+
+.el-button--primary {
+  box-shadow: 0 7px 16px rgba(45, 102, 117, 0.16);
 }

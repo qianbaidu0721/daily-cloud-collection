@@ -438,6 +438,12 @@
   overflow: hidden;
 }
 
+.page-header { background: var(--bg-page); border-bottom: 0; }
+.month-bar { height: 110rpx; }
+.month-title { font-size: 38rpx; }
+.calendar-scroll { padding: 16rpx 24rpx 156rpx; }
+.calendar-card, .stats-card, .preview-card, .preview-empty, .records-section { border-radius: 28rpx; box-shadow: var(--shadow-card); }
+
 .record-item {
   display: flex;
   align-items: center;

@@ -1,8 +1,11 @@
 <view class="page-index">
-  <!-- 顶部日期 -->
   <view class="header">
-    <text class="date-text">{{dateHeader}}</text>
-    <text class="date-cloud">☁️</text>
+    <view class="header-copy">
+      <text class="header-kicker">TODAY'S SKY</text>
+      <text class="date-text">{{dateHeader}}</text>
+      <text class="header-subtitle">把今天的天空，收进自己的云屿集</text>
+    </view>
+    <text class="date-cloud">☁︎</text>
   </view>
 
   <!-- 加载中 -->
@@ -37,7 +40,7 @@
         <text class="collect-btn-icon">☁️</text>
         <text class="collect-btn-text">拍一朵云</text>
       </view>
-      <text class="collect-hint">每天一朵，收藏天空的心情</text>
+      <text class="collect-hint">每天一朵，给今天留下一点天空</text>
 
     </view>
 

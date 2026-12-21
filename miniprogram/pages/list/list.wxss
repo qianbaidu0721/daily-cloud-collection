@@ -223,6 +223,13 @@
   border-radius: var(--radius-tag);
 }
 
+.page-header { background: var(--bg-page); border-bottom: 0; }
+.nav-title { font-size: 36rpx; }
+.list-body { padding: 20rpx 24rpx 156rpx; }
+.waterfall { margin: 0 -8rpx; }
+.waterfall-item { padding: 0 8rpx; margin-bottom: 18rpx; }
+.detail-panel { border-radius: 32rpx; }
+
 .detail-actions {
   display: none;
 }

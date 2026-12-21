@@ -64,11 +64,12 @@ onMounted(async () => {
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .stat-card {
   margin-bottom: 0;
+  min-height: 136px;
 }
 
 .stat-content {
@@ -80,7 +81,7 @@ onMounted(async () => {
 .stat-icon {
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,7 +90,7 @@ onMounted(async () => {
 .stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #303133;
+  color: #173246;
   line-height: 1.2;
 }
 
@@ -104,6 +105,8 @@ onMounted(async () => {
   color: #606266;
   line-height: 1.6;
 }
+
+.welcome-card :deep(.el-card__header) { color: #173246; font-weight: 700; }
 
 .welcome-card code {
   background: #f4f4f5;

@@ -71,9 +71,9 @@ async function handleLogout() {
       <el-menu
         :default-active="activeMenu"
         router
-        background-color="#1d2b3a"
-        text-color="#bfcbd9"
-        active-text-color="#409eff"
+        background-color="transparent"
+        text-color="#B8C8C8"
+        active-text-color="#F6F2EB"
       >
         <el-menu-item
           v-for="item in menuItems"
@@ -115,25 +115,26 @@ async function handleLogout() {
 }
 
 .admin-aside {
-  background: #1d2b3a;
+  background: linear-gradient(180deg, #173246 0%, #214B59 100%);
   display: flex;
   flex-direction: column;
 }
 
 .brand {
-  height: 60px;
+  height: 76px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 20px;
+  padding: 0 24px;
   color: #fff;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .brand-icon {
-  font-size: 22px;
+  font-size: 27px;
+  color: #E7A66C;
 }
 
 .admin-header {
@@ -141,14 +142,14 @@ async function handleLogout() {
   align-items: center;
   justify-content: space-between;
   background: #fff;
-  border-bottom: 1px solid #ebeef5;
-  height: 60px;
+  border-bottom: 1px solid #E5DED3;
+  height: 76px;
 }
 
 .header-title {
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 600;
-  color: #303133;
+  color: #173246;
 }
 
 .header-actions {
@@ -163,7 +164,12 @@ async function handleLogout() {
 }
 
 .admin-main {
-  background: #f5f7fa;
-  padding: 20px;
+  background: #f6f2eb;
+  padding: 28px;
 }
+
+:deep(.el-menu) { border-right: 0; padding: 14px 12px; }
+:deep(.el-menu-item) { height: 50px; line-height: 50px; border-radius: 12px; margin: 4px 0; }
+:deep(.el-menu-item:hover) { background: rgba(255, 253, 249, 0.10); }
+:deep(.el-menu-item.is-active) { background: rgba(231, 166, 108, 0.20); font-weight: 600; }
 </style>

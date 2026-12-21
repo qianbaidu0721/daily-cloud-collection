@@ -377,6 +377,18 @@
   text-align: center;
 }
 
+.upload-header { background: var(--bg-page); border-bottom: 0; }
+.header-title { font-size: 36rpx; letter-spacing: 0; }
+.upload-scroll { padding: 22rpx 28rpx; }
+.section { padding: 26rpx 24rpx; margin-bottom: 20rpx; background: rgba(255, 253, 249, 0.82); border: 1rpx solid rgba(229, 222, 211, 0.9); border-radius: 26rpx; }
+.section:first-child { padding: 0; background: transparent; border: 0; }
+.section-label { color: var(--text-primary); font-weight: 600; }
+.image-picker, .preview-image { height: 460rpx; border-radius: 30rpx; }
+.image-picker { border: 1rpx dashed #B8C9C6; background: linear-gradient(145deg, #E4EFEC 0%, #F9F4EC 100%); }
+.picker-plus { color: var(--primary); }
+.submit-bar { padding: 18rpx 28rpx calc(20rpx + env(safe-area-inset-bottom)); background: rgba(255, 253, 249, 0.96); border-top: 1rpx solid var(--border-light); }
+.submit-btn { height: 92rpx; border-radius: 999rpx; background: var(--primary); box-shadow: 0 10rpx 24rpx rgba(45, 102, 117, 0.18); }
+
 .submit-btn {
   width: 100%;
   height: 88rpx;
