@@ -143,7 +143,7 @@
           <text class="section-label share-label">共享到广场</text>
           <text class="share-hint">审核通过后，广场会显示照片、心情和城市。备注仅自己可见。</text>
         </view>
-        <switch checked="{{isPublic}}" color="#7EC8E3" bindchange="onPublicToggle" />
+        <switch checked="{{isPublic}}" color="#6C63C6" bindchange="onPublicToggle" />
       </view>
     </view>
   </scroll-view>

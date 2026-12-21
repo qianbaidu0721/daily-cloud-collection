@@ -136,7 +136,7 @@
 .month-empty__btn {
   padding: 12rpx 32rpx;
   border-radius: var(--radius-tag);
-  background: rgba(126, 200, 227, 0.15);
+  background: rgba(108, 99, 198, 0.15);
   color: var(--primary-dark);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -378,12 +378,12 @@
   margin-top: var(--spacing-sm);
   padding: 16rpx 32rpx;
   border-radius: 40rpx;
-  background: linear-gradient(90deg, #7EC8E3 0%, #B5DFF0 100%);
+  background: linear-gradient(90deg, #6C63C6 0%, #C7C2F4 100%);
   color: #ffffff;
   font-size: var(--text-sm);
   font-weight: 600;
   align-self: flex-start;
-  box-shadow: 0 6rpx 20rpx rgba(126, 200, 227, 0.3);
+  box-shadow: 0 6rpx 20rpx rgba(108, 99, 198, 0.3);
 }
 
 .preview-empty {
@@ -463,7 +463,7 @@
 }
 
 .record-item.active {
-  background: rgba(126, 200, 227, 0.12);
+  background: rgba(108, 99, 198, 0.12);
 }
 
 .record-thumb {

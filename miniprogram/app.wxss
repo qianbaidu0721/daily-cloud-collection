@@ -5,18 +5,18 @@
 
 /* ========== CSS 变量 ========== */
 page {
-  --primary: #7EC8E3;
-  --primary-light: #CDEEF5;
-  --primary-dark: #4A9EB8;
-  --secondary: #F4C99B;
-  --secondary-light: #FBEBDD;
-  --bg-page: #F7FBFC;
+  --primary: #6C63C6;
+  --primary-light: #DCD9F8;
+  --primary-dark: #4B458F;
+  --secondary: #FFCDB8;
+  --secondary-light: #FBE4DB;
+  --bg-page: #F1F0FB;
   --bg-card: #FFFFFF;
-  --bg-muted: #F0F7F9;
-  --text-primary: #36505E;
-  --text-secondary: #8A9AA3;
-  --border-light: #E0EDF0;
-  --shadow-card: 0 12rpx 32rpx rgba(126, 200, 227, 0.14);
+  --bg-muted: #F8F7FD;
+  --text-primary: #342D59;
+  --text-secondary: #908CA8;
+  --border-light: #E7E4F2;
+  --shadow-card: 0 12rpx 32rpx rgba(108, 99, 198, 0.14);
   --radius-card: 26rpx;
   --radius-tag: 999rpx;
   --font-base: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
@@ -55,7 +55,7 @@ button {
 .btn-primary {
   background: var(--primary);
   border-radius: 999rpx;
-  box-shadow: 0 10rpx 24rpx rgba(126, 200, 227, 0.22);
+  box-shadow: 0 10rpx 24rpx rgba(108, 99, 198, 0.22);
 }
 
 .empty-state-box__btn:active,
@@ -131,7 +131,7 @@ button::after {
 }
 
 .btn-ghost {
-  background: rgba(126, 200, 227, 0.12);
+  background: rgba(108, 99, 198, 0.12);
   color: var(--primary-dark);
   border-radius: var(--radius-card);
   font-size: var(--text-base);
@@ -175,7 +175,7 @@ button::after {
   font-size: var(--text-sm);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-tag);
-  background: rgba(126, 200, 227, 0.15);
+  background: rgba(108, 99, 198, 0.15);
   color: var(--primary-dark);
 }
 
@@ -359,7 +359,7 @@ button::after {
 
 .skeleton-card__image {
   height: 240rpx;
-  background: #E8EDF2;
+  background: #E9E7F2;
   animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -367,7 +367,7 @@ button::after {
   height: 24rpx;
   margin: var(--spacing-sm) var(--spacing-md);
   border-radius: 6rpx;
-  background: #E8EDF2;
+  background: #E9E7F2;
   animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -409,7 +409,7 @@ button::after {
 .img-placeholder {
   position: absolute;
   inset: 0;
-  background: #E8EDF2;
+  background: #E9E7F2;
   display: flex;
   flex-direction: column;
   align-items: center;

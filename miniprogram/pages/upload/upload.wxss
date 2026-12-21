@@ -10,7 +10,7 @@
 .upload-header {
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1rpx solid rgba(126, 200, 227, 0.18);
+  border-bottom: 1rpx solid rgba(108, 99, 198, 0.18);
 }
 
 .header-bar {
@@ -39,8 +39,8 @@
   height: 56rpx;
   padding: 0 20rpx 0 14rpx;
   border-radius: 999rpx;
-  background: rgba(126, 200, 227, 0.14);
-  border: 1rpx solid rgba(126, 200, 227, 0.28);
+  background: rgba(108, 99, 198, 0.14);
+  border: 1rpx solid rgba(108, 99, 198, 0.28);
   box-sizing: border-box;
   transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
 }
@@ -64,7 +64,7 @@
 
 .nav-btn--pressed {
   transform: scale(0.94);
-  background: rgba(126, 200, 227, 0.28);
+  background: rgba(108, 99, 198, 0.28);
   opacity: 0.9;
 }
 
@@ -176,7 +176,7 @@
   justify-content: center;
   font-size: 48rpx;
   line-height: 1;
-  border: 4rpx solid #E8EDF2;
+  border: 4rpx solid #E9E7F2;
   border-radius: 50%;
   background: transparent;
   box-sizing: border-box;
@@ -184,14 +184,14 @@
 }
 
 .mood-emoji.active {
-  border-color: #7EC8E3;
-  background: #E8F4F8;
+  border-color: #6C63C6;
+  background: #DCD9F8;
   transform: scale(1.1);
 }
 
 .mood-label {
   font-size: 20rpx;
-  color: #8A9AA8;
+  color: #908CA8;
   line-height: 1.2;
 }
 
@@ -227,7 +227,7 @@
   font-size: 20rpx;
   padding: 4rpx 12rpx;
   border-radius: var(--radius-tag);
-  background: rgba(126, 200, 227, 0.2);
+  background: rgba(108, 99, 198, 0.2);
   color: var(--primary);
 }
 
@@ -385,7 +385,7 @@
 .section:first-child { padding: 0; background: transparent; border: 0; }
 .section-label { color: var(--text-primary); font-weight: 600; }
 .image-picker, .preview-image { height: 460rpx; border-radius: 30rpx; }
-.image-picker { border: 1rpx dashed #B8C9C6; background: linear-gradient(145deg, #E4EFEC 0%, #F9F4EC 100%); }
+.image-picker { border: 1rpx dashed #D3CFE8; background: linear-gradient(145deg, #EDEAFB 0%, #FFF4F0 100%); }
 .picker-plus { color: var(--primary); }
 .submit-bar { padding: 18rpx 28rpx calc(20rpx + env(safe-area-inset-bottom)); background: rgba(255, 253, 249, 0.96); border-top: 1rpx solid var(--border-light); }
 .submit-btn { height: 92rpx; border-radius: 999rpx; background: var(--primary); box-shadow: 0 10rpx 24rpx rgba(45, 102, 117, 0.18); }

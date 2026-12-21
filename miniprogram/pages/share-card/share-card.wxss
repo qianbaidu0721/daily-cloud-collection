@@ -10,7 +10,7 @@
 .page-top {
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1rpx solid rgba(126, 200, 227, 0.18);
+  border-bottom: 1rpx solid rgba(108, 99, 198, 0.18);
 }
 
 .top-bar {
@@ -32,8 +32,8 @@
   height: 56rpx;
   padding: 0 20rpx 0 14rpx;
   border-radius: 999rpx;
-  background: rgba(126, 200, 227, 0.14);
-  border: 1rpx solid rgba(126, 200, 227, 0.28);
+  background: rgba(108, 99, 198, 0.14);
+  border: 1rpx solid rgba(108, 99, 198, 0.28);
   box-sizing: border-box;
   transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
 }
@@ -57,7 +57,7 @@
 
 .nav-btn--pressed {
   transform: scale(0.94);
-  background: rgba(126, 200, 227, 0.28);
+  background: rgba(108, 99, 198, 0.28);
   opacity: 0.9;
 }
 
@@ -129,7 +129,7 @@
   bottom: 0;
   z-index: 100;
   background: var(--bg-card);
-  box-shadow: 0 -4rpx 24rpx rgba(126, 200, 227, 0.12);
+  box-shadow: 0 -4rpx 24rpx rgba(108, 99, 198, 0.12);
   padding-bottom: env(safe-area-inset-bottom);
   box-sizing: border-box;
 }
@@ -149,11 +149,11 @@
   margin: 0;
   border: none;
   border-radius: 40rpx;
-  background: linear-gradient(90deg, #7EC8E3 0%, #B5DFF0 100%);
+  background: linear-gradient(90deg, #6C63C6 0%, #C7C2F4 100%);
   color: #ffffff;
   font-size: 32rpx;
   font-weight: 600;
-  box-shadow: 0 8rpx 24rpx rgba(126, 200, 227, 0.35);
+  box-shadow: 0 8rpx 24rpx rgba(108, 99, 198, 0.35);
   transition: transform 0.2s ease;
 }
 

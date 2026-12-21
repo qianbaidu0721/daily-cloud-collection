@@ -20,6 +20,7 @@ Page({
     visibilityLabel: '',
     uploaded: false,
     isFirstTime: false,
+    totalClouds: 0,
     todayCloud: null,
     moodEmoji: '☁️',
     moodDisplayLabel: '平静',
@@ -97,6 +98,7 @@ Page({
 
   updateFirstTime(totalClouds) {
     this.setData({
+      totalClouds,
       isFirstTime: !this.data.uploaded && totalClouds === 0,
     });
   },

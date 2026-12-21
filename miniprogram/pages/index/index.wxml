@@ -1,9 +1,9 @@
 <view class="page-index">
   <view class="header">
     <view class="header-copy">
-      <text class="header-kicker">TODAY'S SKY</text>
+      <text class="header-kicker">DAILY COLLECTION</text>
       <text class="date-text">{{dateHeader}}</text>
-      <text class="header-subtitle">把今天的天空，收进自己的云屿集</text>
+      <text class="header-subtitle">把今天的天空，收进自己的云朵日记</text>
     </view>
     <text class="date-cloud">☁︎</text>
   </view>
@@ -17,6 +17,18 @@
 
   <!-- 主内容区 -->
   <view wx:else class="main-content fade-in {{pageReady ? 'show' : ''}}">
+    <view class="stats-strip">
+      <view class="stat-card stat-card--primary">
+        <text class="stat-label">累计收藏</text>
+        <text class="stat-value">{{totalClouds}}</text>
+        <text class="stat-unit">朵云</text>
+      </view>
+      <view class="stat-card stat-card--soft">
+        <text class="stat-label">今日状态</text>
+        <text class="stat-value stat-value--status">{{uploaded ? '已收集' : '待收集'}}</text>
+        <text class="stat-unit">每天留下一点天空</text>
+      </view>
+    </view>
     <!-- 首次使用空状态 -->
     <view wx:if="{{loadFailed && !uploaded}}" class="empty-state-box">
       <text class="empty-state-box__title">暂时无法确认今日记录</text>

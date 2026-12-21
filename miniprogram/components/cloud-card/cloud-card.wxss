@@ -124,12 +124,12 @@
 /* 新版卡片，照片承担主要视觉层级 */
 .cloud-card {
   border-radius: 28rpx;
-  box-shadow: 0 14rpx 34rpx rgba(126, 200, 227, 0.14);
+  box-shadow: 0 14rpx 34rpx rgba(108, 99, 198, 0.14);
   background: var(--bg-card);
 }
 
 .cloud-card__image-wrap {
-  background: #EAF7FA;
+  background: #EEEAFB;
 }
 
 .cloud-card--large .cloud-card__image-wrap {
@@ -147,7 +147,7 @@
   width: 52rpx;
   height: 52rpx;
   background: rgba(255, 253, 249, 0.92);
-  box-shadow: 0 6rpx 16rpx rgba(126, 200, 227, 0.18);
+  box-shadow: 0 6rpx 16rpx rgba(108, 99, 198, 0.18);
 }
 
 .cloud-card__visibility {

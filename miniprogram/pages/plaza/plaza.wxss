@@ -76,7 +76,7 @@
   right: 0;
   height: 240rpx;
   border-radius: var(--radius-card);
-  background: linear-gradient(90deg, #E8EDF2 25%, #F3F6F9 50%, #E8EDF2 75%);
+  background: linear-gradient(90deg, #E9E7F2 25%, #F6F4FC 50%, #E9E7F2 75%);
   background-size: 200% 100%;
   animation: skeleton-breathe 1.4s ease-in-out infinite;
   z-index: 1;
