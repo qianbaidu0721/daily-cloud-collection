@@ -20,11 +20,18 @@
   align-items: center;
   justify-content: center;
   padding-top: 14rpx;
+  margin: 12rpx 10rpx 10rpx;
+  border-radius: 24rpx;
+  transition: background 0.2s ease;
+}
+
+.tab-bar-item.active {
+  background: rgba(126, 200, 227, 0.14);
 }
 
 .tab-icon {
-  width: 44rpx;
-  height: 44rpx;
+  width: 42rpx;
+  height: 42rpx;
 }
 
 .tab-text {
