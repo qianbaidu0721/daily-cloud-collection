@@ -2,7 +2,7 @@ const api = require('../../utils/api');
 const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
-const { formatDate, formatHeaderDate } = require('../../utils/util');
+const { formatDate, formatHeaderDate, getNavLayout } = require('../../utils/util');
 const { syncTabBar } = require('../../utils/tabbar');
 const { isSocialEnabled } = require('../../utils/features');
 const { getVisibilityLabel } = require('../../utils/visibility');
@@ -13,6 +13,9 @@ const SLOW_LOAD_MS = 2000;
 Page({
   data: {
     dateHeader: '',
+    statusBarHeight: 20,
+    navContentHeight: 44,
+    navPaddingRight: 100,
     isLoading: true,
     loadingSlow: false,
     pageReady: false,
@@ -32,6 +35,10 @@ Page({
     syncTabBar(this, '/pages/index/index');
     this.setData({ socialEnabled: isSocialEnabled() });
     this.initPage();
+  },
+
+  onLoad() {
+    this.setData(getNavLayout());
   },
 
   onPullDownRefresh() {

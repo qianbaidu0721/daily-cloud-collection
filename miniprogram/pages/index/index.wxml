@@ -1,6 +1,6 @@
 <view class="page-index">
-  <view class="header">
-    <view class="header-topline">
+  <view class="header" style="padding-top: {{statusBarHeight}}px">
+    <view class="header-topline" style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="page-title">今天的云</text>
       <text class="header-spark">✣</text>
     </view>
