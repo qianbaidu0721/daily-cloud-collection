@@ -21,6 +21,7 @@ Page({
     uploaded: false,
     isFirstTime: false,
     totalClouds: 0,
+    monthDays: 31,
     todayCloud: null,
     moodEmoji: '☁️',
     moodDisplayLabel: '平静',
@@ -67,6 +68,7 @@ Page({
     const hasCachedCloud = cached?.collect_date === formatDate();
     this.setData({
       dateHeader: formatHeaderDate(),
+      monthDays: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(),
       isLoading: !hasCachedCloud,
       pageReady: hasCachedCloud,
       loadFailed: false,
@@ -153,6 +155,10 @@ Page({
 
   goToList() {
     wx.switchTab({ url: '/pages/list/list' });
+  },
+
+  goToCalendar() {
+    wx.switchTab({ url: '/pages/calendar/calendar' });
   },
 
   previewTodayCloud() {

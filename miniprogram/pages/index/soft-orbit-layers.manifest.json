@@ -1,0 +1,13 @@
+{
+  "source": "codex-clipboard-c2700f2d-5b10-49ca-a8c6-0add658b8ebe.png",
+  "source_size": { "width": 302, "height": 586 },
+  "normalized_canvas": { "width": 750, "height": 1455, "scale": 2.4834437086 },
+  "layers": [
+    { "id": "home-header", "type": "vector-text", "source_bbox": { "x": 45, "y": 50, "width": 211, "height": 92 }, "z_index": 2, "notes": "标题、英文副标题和日期" },
+    { "id": "empty-cloud-card", "type": "vector", "source_bbox": { "x": 45, "y": 143, "width": 207, "height": 175 }, "z_index": 3, "notes": "薰衣草到蜜桃渐变卡片" },
+    { "id": "collect-button", "type": "vector-text", "source_bbox": { "x": 45, "y": 331, "width": 207, "height": 36 }, "z_index": 4, "notes": "主操作按钮" },
+    { "id": "stats-row", "type": "vector-text", "source_bbox": { "x": 45, "y": 378, "width": 207, "height": 54 }, "z_index": 3, "notes": "双统计卡" },
+    { "id": "record-cards", "type": "vector-text", "source_bbox": { "x": 45, "y": 439, "width": 207, "height": 100 }, "z_index": 3, "notes": "云朵集和日历回顾入口" },
+    { "id": "tab-bar", "type": "vector-text", "source_bbox": { "x": 34, "y": 504, "width": 234, "height": 65 }, "z_index": 20, "notes": "底部四项导航由现有自定义 tabbar 承载" }
+  ]
+}

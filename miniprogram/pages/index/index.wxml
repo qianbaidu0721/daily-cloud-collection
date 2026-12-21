@@ -1,63 +1,40 @@
 <view class="page-index">
   <view class="header">
-    <view class="header-copy">
-      <text class="header-kicker">DAILY COLLECTION</text>
-      <text class="date-text">{{dateHeader}}</text>
-      <text class="header-subtitle">把今天的天空，收进自己的云朵日记</text>
+    <view class="header-topline">
+      <text class="page-title">今天的云</text>
+      <text class="header-spark">✣</text>
     </view>
-    <text class="date-cloud">☁︎</text>
+    <text class="header-kicker">DAILY COLLECTION</text>
+    <text class="date-text">{{dateHeader}}</text>
   </view>
 
-  <!-- 加载中 -->
   <view wx:if="{{isLoading}}" class="page-loading">
     <text class="page-loading__icon cloud-loading">☁️</text>
     <text class="page-loading__text">云朵加载中...</text>
     <text wx:if="{{loadingSlow}}" class="page-loading__text page-loading__text--slow">等一等，云朵正在飘来~</text>
   </view>
 
-  <!-- 主内容区 -->
   <view wx:else class="main-content fade-in {{pageReady ? 'show' : ''}}">
-    <view class="stats-strip">
-      <view class="stat-card stat-card--primary">
-        <text class="stat-label">累计收藏</text>
-        <text class="stat-value">{{totalClouds}}</text>
-        <text class="stat-unit">朵云</text>
-      </view>
-      <view class="stat-card stat-card--soft">
-        <text class="stat-label">今日状态</text>
-        <text class="stat-value stat-value--status">{{uploaded ? '已收集' : '待收集'}}</text>
-        <text class="stat-unit">每天留下一点天空</text>
-      </view>
-    </view>
-    <!-- 首次使用空状态 -->
-    <view wx:if="{{loadFailed && !uploaded}}" class="empty-state-box">
-      <text class="empty-state-box__title">暂时无法确认今日记录</text>
-      <view class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
-    </view>
-    <view wx:elif="{{isFirstTime && !uploaded}}" class="empty-state-box">
-      <text class="empty-state-box__icon">☁️</text>
-      <text class="empty-state-box__title">还没有收集云朵</text>
-      <text class="empty-state-box__sub">去拍第一朵云吧 ~</text>
-      <view class="empty-state-box__btn" bindtap="startUpload">拍一朵云</view>
+    <view wx:if="{{loadFailed && !uploaded}}" class="empty-cloud-card empty-cloud-card--error">
+      <text class="empty-cloud-card__title">暂时无法确认今日记录</text>
+      <text class="empty-cloud-card__sub">请重新加载后再试一次</text>
+      <view class="collect-cta" bindtap="retryLoad">重新加载</view>
     </view>
 
-    <!-- 今日未收集（有历史记录） -->
-    <view wx:elif="{{!uploaded}}" class="status-empty">
-      <view
-        class="collect-btn-main"
-        hover-class="collect-btn-pressed"
-        hover-stay-time="100"
-        bindtap="startUpload"
-      >
-        <text class="collect-btn-icon">☁️</text>
-        <text class="collect-btn-text">拍一朵云</text>
+    <block wx:elif="{{!uploaded}}">
+      <view class="empty-cloud-card" bindtap="startUpload">
+        <text class="empty-cloud-card__title">还没有收集今天的云</text>
+        <text class="empty-cloud-card__sub">去天空，留下片刻</text>
+        <view class="cloud-art" aria-label="云朵装饰">
+          <view class="cloud-art__base"></view>
+          <view class="cloud-art__bubble cloud-art__bubble--left"></view>
+          <view class="cloud-art__bubble cloud-art__bubble--right"></view>
+        </view>
       </view>
-      <text class="collect-hint">每天一朵，给今天留下一点天空</text>
+      <view class="collect-cta" bindtap="startUpload">去拍一朵云</view>
+    </block>
 
-    </view>
-
-    <!-- 今日已收集 -->
-    <view wx:else class="status-collected">
+    <block wx:else>
       <view class="hero-wrap">
         <cloud-card
           layout="large"
@@ -72,20 +49,42 @@
           bind:tap="previewTodayCloud"
         />
       </view>
-
       <view class="info-chips">
         <text wx:if="{{todayCloud.mood}}" class="info-chip">{{moodEmoji}} {{moodDisplayLabel}}</text>
         <text wx:if="{{todayCloud.cloud_type}}" class="info-chip">☁️ {{todayCloud.cloud_type}}</text>
         <text wx:if="{{todayCloud.location_city}}" class="info-chip">📍 {{todayCloud.location_city}}</text>
         <text class="info-chip" wx:if="{{socialEnabled}}">{{visibilityLabel}}</text>
       </view>
+      <view class="collect-cta collect-cta--uploaded" bindtap="goShareCard">✨ 制作分享卡片</view>
+      <text class="preview-hint" bindtap="previewTodayCloud">点击卡片预览大图</text>
+    </block>
 
-      <view class="action-row">
-        <view class="action-btn action-btn--secondary" bindtap="goToList">查看全部云朵</view>
-        <view class="action-btn action-btn--primary" bindtap="goShareCard">✨ 制作分享卡片</view>
+    <view class="stats-strip">
+      <view class="stat-card">
+        <text class="stat-value">{{totalClouds}}</text>
+        <text class="stat-label">累计收藏</text>
       </view>
-      <text class="preview-hint">点击卡片预览大图</text>
-      <text wx:if="{{loadFailed}}" class="preview-hint" bindtap="retryLoad">更新失败，点击重试</text>
+      <view class="stat-card">
+        <text class="stat-value">{{monthDays}}</text>
+        <text class="stat-label">本月天数</text>
+      </view>
+    </view>
+
+    <view class="record-card" bindtap="goToList">
+      <view class="record-icon record-icon--cloud"></view>
+      <view class="record-copy">
+        <text class="record-title">云朵集</text>
+        <text class="record-sub">查看全部收藏</text>
+      </view>
+      <text class="record-arrow">›</text>
+    </view>
+    <view class="record-card" bindtap="goToCalendar">
+      <view class="record-icon record-icon--calendar"></view>
+      <view class="record-copy">
+        <text class="record-title">日历回顾</text>
+        <text class="record-sub">打开月度日历</text>
+      </view>
+      <text class="record-arrow">›</text>
     </view>
   </view>
 </view>
