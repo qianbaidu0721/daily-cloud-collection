@@ -50,6 +50,8 @@ Page({
       selectedDate: todayDate,
       daysInMonth: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
       isCurrentMonth: true,
+    }, () => {
+      this.renderCalendar();
     });
   },
 
@@ -169,9 +171,9 @@ Page({
         monthAnimating: false,
         isLoading: false,
         loadFailed: false,
+      }, () => {
+        this.updateSelectedPreview(selectedDate);
       });
-
-      this.updateSelectedPreview(selectedDate);
     } catch (err) {
       console.error('加载日历失败', err);
       this.setData({ monthAnimating: false, isLoading: false, loadFailed: true });
