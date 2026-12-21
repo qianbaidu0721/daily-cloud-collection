@@ -7,8 +7,8 @@
 
 .header,
 .main-content {
-  width: min(520rpx, calc(100% - 48rpx));
-  max-width: 100%;
+  width: calc(100% - 48rpx);
+  max-width: 520rpx;
   margin: 0 auto;
   box-sizing: border-box;
 }
