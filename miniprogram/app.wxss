@@ -5,18 +5,18 @@
 
 /* ========== CSS 变量 ========== */
 page {
-  --primary: #2D6675;
-  --primary-light: #A9D3D1;
-  --primary-dark: #1E4B5B;
-  --secondary: #E7A66C;
-  --secondary-light: #F7E3CF;
-  --bg-page: #F6F2EB;
-  --bg-card: #FFFDF9;
-  --bg-muted: #F0ECE4;
-  --text-primary: #173246;
-  --text-secondary: #71818A;
-  --border-light: #E5DED3;
-  --shadow-card: 0 12rpx 32rpx rgba(35, 65, 74, 0.08);
+  --primary: #7EC8E3;
+  --primary-light: #CDEEF5;
+  --primary-dark: #4A9EB8;
+  --secondary: #F4C99B;
+  --secondary-light: #FBEBDD;
+  --bg-page: #F7FBFC;
+  --bg-card: #FFFFFF;
+  --bg-muted: #F0F7F9;
+  --text-primary: #36505E;
+  --text-secondary: #8A9AA3;
+  --border-light: #E0EDF0;
+  --shadow-card: 0 12rpx 32rpx rgba(126, 200, 227, 0.14);
   --radius-card: 26rpx;
   --radius-tag: 999rpx;
   --font-base: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
@@ -55,7 +55,7 @@ button {
 .btn-primary {
   background: var(--primary);
   border-radius: 999rpx;
-  box-shadow: 0 10rpx 24rpx rgba(45, 102, 117, 0.18);
+  box-shadow: 0 10rpx 24rpx rgba(126, 200, 227, 0.22);
 }
 
 .empty-state-box__btn:active,

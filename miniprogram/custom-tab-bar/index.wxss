@@ -6,9 +6,9 @@
   height: calc(116rpx + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
-  background: rgba(255, 253, 249, 0.96);
-  border-top: 1rpx solid rgba(229, 222, 211, 0.86);
-  box-shadow: 0 -14rpx 34rpx rgba(35, 65, 74, 0.08);
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1rpx solid rgba(224, 237, 240, 0.9);
+  box-shadow: 0 -14rpx 34rpx rgba(126, 200, 227, 0.12);
   z-index: 999;
   box-sizing: border-box;
 }
@@ -30,11 +30,11 @@
 .tab-text {
   margin-top: 4rpx;
   font-size: 20rpx;
-  color: #71818A;
+  color: #8A9AA3;
   line-height: 1.2;
 }
 
 .tab-text.active {
-  color: #2D6675;
+  color: #4A9EB8;
   font-weight: 600;
 }
