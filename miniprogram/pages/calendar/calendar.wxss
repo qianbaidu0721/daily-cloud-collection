@@ -89,9 +89,14 @@
 .calendar-scroll {
   flex: 1;
   height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .calendar-body {
+  width: 100%;
+  max-width: 100%;
   padding: var(--spacing-md) var(--spacing-sm) calc(var(--spacing-lg) + env(safe-area-inset-bottom));
   box-sizing: border-box;
   transition: opacity 0.25s ease;
@@ -443,6 +448,7 @@
 .month-title { font-size: 38rpx; }
 .calendar-scroll { padding: 16rpx 24rpx 156rpx; }
 .calendar-card, .stats-card, .preview-card, .preview-empty, .records-section { border-radius: 28rpx; box-shadow: var(--shadow-card); }
+.calendar-card, .stats-card, .month-empty, .preview-card, .preview-empty, .records-section { width: 100%; max-width: 100%; box-sizing: border-box; }
 
 .record-item {
   display: flex;

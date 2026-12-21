@@ -72,6 +72,10 @@
 .content-scroll {
   flex: 1;
   height: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
   padding: var(--spacing-md);
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom) + var(--spacing-md));
   box-sizing: border-box;

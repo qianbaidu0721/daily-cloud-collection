@@ -69,8 +69,14 @@ text,
 button,
 input,
 textarea,
-image {
+image,
+scroll-view {
   box-sizing: border-box;
+}
+
+scroll-view {
+  width: 100%;
+  max-width: 100%;
 }
 
 button {

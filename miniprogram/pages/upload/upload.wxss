@@ -380,6 +380,7 @@
 .upload-header { background: var(--bg-page); border-bottom: 0; }
 .header-title { font-size: 36rpx; letter-spacing: 0; }
 .upload-scroll { padding: 22rpx 28rpx; }
+.upload-scroll { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
 .section { padding: 26rpx 24rpx; margin-bottom: 20rpx; background: rgba(255, 253, 249, 0.82); border: 1rpx solid rgba(229, 222, 211, 0.9); border-radius: 26rpx; }
 .section:first-child { padding: 0; background: transparent; border: 0; }
 .section-label { color: var(--text-primary); font-weight: 600; }

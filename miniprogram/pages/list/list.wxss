@@ -226,6 +226,7 @@
 .page-header { background: var(--bg-page); border-bottom: 0; }
 .nav-title { font-size: 36rpx; }
 .list-body { padding: 20rpx 24rpx 156rpx; }
+.list-body { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
 .waterfall { margin: 0 -8rpx; }
 .waterfall-item { padding: 0 8rpx; margin-bottom: 18rpx; }
 .detail-panel { border-radius: 32rpx; }
