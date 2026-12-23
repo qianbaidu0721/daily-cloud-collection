@@ -2,7 +2,9 @@
   "description": "云屿集 - 每日云彩收集",
   "packOptions": {
     "ignore": [],
-    "include": []
+    "include": [
+      { "type": "folder", "value": "assets/share" }
+    ]
   },
   "setting": {
     "bundle": false,
@@ -33,7 +35,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.3.4",
-  "appid": "your-wechat-appid",
+  "appid": "wx680ac9a95f3b4d04",
   "projectname": "cloud-collection",
   "condition": {},
   "editorSetting": {
