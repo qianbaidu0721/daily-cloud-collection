@@ -88,3 +88,13 @@ test('Moments single-page mode skips login, requests and share menu setup', () =
   assert.equal(page.data.timelinePreview, true);
   assert.deepEqual(calls, []);
 });
+
+test('home profile entry shows only a circular avatar before the page title', () => {
+  const template = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
+  const styles = fs.readFileSync(path.join(root, 'pages/index/index.wxss'), 'utf8');
+  const entry = template.match(/class="header-identity"([\s\S]*?)<\/view>\s*<text class="page-title">/);
+  assert.ok(entry, 'profile avatar should be in the top-left identity row');
+  assert.match(entry[1], /class="profile-entry"/);
+  assert.doesNotMatch(entry[1], /profileNickname|profile-entry__name/);
+  assert.match(styles, /\.profile-entry[^\n]*width:\s*70rpx[^\n]*height:\s*70rpx[^\n]*border-radius:\s*50%/);
+});

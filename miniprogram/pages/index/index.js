@@ -49,7 +49,6 @@ Page({
     moodDisplayLabel: '平静',
     socialEnabled: false,
     shareCardEnabled: false,
-    profileNickname: '云朵旅人',
     profileAvatar: '',
     profileAvatarFailed: false,
   },
@@ -65,7 +64,6 @@ Page({
   syncProfilePreview() {
     const user = getUser() || {};
     this.setData({
-      profileNickname: user.nickname || '云朵旅人',
       profileAvatar: user.avatar || '',
       profileAvatarFailed: false,
     });
