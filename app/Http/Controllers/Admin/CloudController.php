@@ -130,7 +130,7 @@ class CloudController extends Controller
         return [
             'id' => $cloud->id,
             'user_id' => $cloud->user_id,
-            'user_nickname' => $user?->nickname ?: '云朵旅人',
+            'user_nickname' => $user?->resolvedNickname(),
             'image_url' => Storage::disk('public')->url($cloud->image_path),
             'mood' => $cloud->mood,
             'mood_label' => $cloud->mood_label,

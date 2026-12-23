@@ -5,7 +5,7 @@ const { showFail, showSuccess } = require('../../utils/toast');
 function asUser(value = {}) {
   return {
     ...value,
-    nickname: (value.nickname || '').trim() || '云朵旅人',
+    nickname: (value.nickname || '').trim() || '云朵旅人000000',
   };
 }
 
@@ -16,8 +16,8 @@ Page({
     uploadingAvatar: false,
     avatarFailed: false,
     avatar: '',
-    nickname: '云朵旅人',
-    originalNickname: '云朵旅人',
+    nickname: '云朵旅人000000',
+    originalNickname: '云朵旅人000000',
     nicknameChanged: false,
   },
 

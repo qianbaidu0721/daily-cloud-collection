@@ -60,6 +60,8 @@ php artisan serve
 
 健康检查：`GET http://127.0.0.1:8000/api/v1/health`
 
+首次微信登录会按用户 ID 生成唯一的数字昵称后缀（如 `云朵旅人000123`），用户之后可在个人资料页修改昵称。
+
 ### 2. 微信小程序
 
 1. 用[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)打开 `miniprogram/`

@@ -87,15 +87,15 @@ class AuthController extends Controller
 
         $user = User::firstOrCreate(
             ['openid' => $openid],
-            ['unionid' => $unionid, 'nickname' => '云朵旅人']
+            ['unionid' => $unionid]
         );
 
         $defaults = [];
         if ($unionid && $user->unionid !== $unionid) {
             $defaults['unionid'] = $unionid;
         }
-        if (! $user->nickname) {
-            $defaults['nickname'] = '云朵旅人';
+        if (! $user->nickname || $user->nickname === '云朵旅人') {
+            $defaults['nickname'] = User::defaultNicknameFor($user->id);
         }
         if ($defaults) {
             $user->update($defaults);
@@ -114,7 +114,7 @@ class AuthController extends Controller
         return [
             'id' => $user->id,
             'openid' => $user->openid,
-            'nickname' => $user->nickname,
+            'nickname' => $user->resolvedNickname(),
             'avatar' => $user->avatar,
             'created_at' => $user->created_at?->toDateTimeString(),
         ];

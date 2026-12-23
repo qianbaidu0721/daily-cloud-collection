@@ -74,7 +74,7 @@ class UserProfileController extends Controller
     {
         return [
             'id' => $user->id,
-            'nickname' => $user->nickname ?: '云朵旅人',
+            'nickname' => $user->resolvedNickname(),
             'avatar' => $user->avatar,
         ];
     }

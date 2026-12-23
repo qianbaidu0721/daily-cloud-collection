@@ -9,7 +9,7 @@
       </button>
       <view class="avatar-edit-badge">＋</view>
     </view>
-    <text class="profile-display-name">{{nickname || '云朵旅人'}}</text>
+    <text class="profile-display-name">{{nickname || '云朵旅人000000'}}</text>
     <text class="profile-subtitle">每天留下一朵云，也留下当时的自己</text>
     <text class="avatar-tip">点击头像，可从微信头像中选择</text>
   </view>
