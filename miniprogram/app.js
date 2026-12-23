@@ -2,17 +2,22 @@
 const { ensureLogin } = require('./utils/auth');
 const { loadFeatures } = require('./utils/features');
 
+const TIMELINE_PREVIEW_SCENE = 1154;
+
 App({
   globalData: {
     user: null,
+    timelinePreview: false,
   },
 
-  onLaunch() {
-    this.initApp();
+  onLaunch({ scene } = {}) {
+    this.globalData.timelinePreview = scene === TIMELINE_PREVIEW_SCENE;
+    if (!this.globalData.timelinePreview) this.initApp();
   },
 
-  onShow() {
-    loadFeatures(true);
+  onShow({ scene } = {}) {
+    this.globalData.timelinePreview = scene === TIMELINE_PREVIEW_SCENE;
+    if (!this.globalData.timelinePreview) loadFeatures(true);
   },
 
   async initApp() {

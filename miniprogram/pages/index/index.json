@@ -1,4 +1,5 @@
 {
+  "navigationBarTitleText": "云屿集",
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",

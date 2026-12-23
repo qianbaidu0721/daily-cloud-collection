@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="name">
+  <title id="name">云屿集 · 摘星云</title>
+  <defs>
+    <linearGradient id="sky" x1=".1" y1="0" x2=".76" y2="1">
+      <stop stop-color="#8999F4"/>
+      <stop offset=".44" stop-color="#A28EF3"/>
+      <stop offset=".76" stop-color="#C1AFF9"/>
+      <stop offset="1" stop-color="#FFD8C6"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx=".98" cy=".16" r=".50">
+      <stop stop-color="#FFE7CC" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFD7DE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloud" cx=".42" cy=".05" r="1.02">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".54" stop-color="#FFFEFF"/>
+      <stop offset=".78" stop-color="#F6F2FF"/>
+      <stop offset=".94" stop-color="#DED7FF"/>
+      <stop offset="1" stop-color="#C8BFFC"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0" y1=".9" x2="1" y2=".38">
+      <stop stop-color="#F5E9FF"/>
+      <stop offset=".22" stop-color="#FFFFFF"/>
+      <stop offset=".6" stop-color="#FFF3E8"/>
+      <stop offset="1" stop-color="#FFE8BE"/>
+    </linearGradient>
+    <linearGradient id="star" x1=".25" y1="0" x2=".63" y2="1">
+      <stop stop-color="#FFF4BB"/>
+      <stop offset=".45" stop-color="#FFCE76"/>
+      <stop offset="1" stop-color="#FF9073"/>
+    </linearGradient>
+    <radialGradient id="rosy">
+      <stop stop-color="#FF9DA5" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#FFB2B7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-35%" y="-40%" width="170%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="-6" dy="30" stdDeviation="30" flood-color="#5948BC" flood-opacity=".35"/>
+    </filter>
+    <filter id="depth" x="-30%" y="-60%" width="160%" height="230%" color-interpolation-filters="sRGB">
+      <feDropShadow dy="10" stdDeviation="11" flood-color="#6041A4" flood-opacity=".36"/>
+    </filter>
+    <clipPath id="behind"><path d="M0 0H1024V479L840 473L640 538L430 663L170 665H0Z"/></clipPath>
+    <clipPath id="front"><path d="M0 653L375 650L640 526L840 446L985 451V1024H0Z"/></clipPath>
+    <path id="arc" d="M320 459C115 582 78 698 117 742C190 827 455 772 677 647C856 546 965 421 907 358C886 336 848 330 760 333C847 347 867 360 871 381C883 435 772 529 650 598C447 707 225 770 154 720C110 677 190 585 320 498Z" fill="url(#orbit)"/>
+    <path id="puff" d="M332 701C244 701 179 641 179 554C179 477 238 416 313 411C329 319 401 256 494 256C596 256 672 334 679 424C763 423 830 483 830 562C830 644 765 701 684 701Z"/>
+    <path id="glint" d="M0 -100C13 -100 14 -62 35 -37C57 -11 95 -14 95 0S57 14 35 37C13 61 14 100 0 100S-13 62 -35 37C-56 13 -95 14 -95 0S-55 -13 -35 -37C-13 -61 -13 -100 0 -100Z"/>
+    <clipPath id="inside"><use href="#puff"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#dawn)"/>
+  <g fill="#FFF">
+    <use href="#glint" transform="translate(247 313) scale(.43)"/>
+    <circle cx="317" cy="247" r="13"/>
+    <use href="#glint" transform="translate(696 801) scale(.39)"/>
+  </g>
+  <use href="#arc" clip-path="url(#behind)"/>
+  <g transform="rotate(-6 505 495)">
+    <use href="#puff" fill="url(#cloud)" filter="url(#lift)"/>
+    <g clip-path="url(#inside)">
+      <path d="M171 563C208 683 311 653 416 650C592 645 817 689 832 540L859 730H170Z" fill="#BAACFD" opacity=".27"/>
+    </g>
+    <g fill="url(#rosy)">
+      <ellipse cx="354" cy="552" rx="70" ry="40"/>
+      <ellipse cx="649" cy="552" rx="70" ry="40"/>
+    </g>
+    <g fill="none" stroke="#6756B3" stroke-width="25" stroke-linecap="round">
+      <path d="M365 496C373 527 417 527 427 496M577 496C586 527 630 527 639 496"/>
+      <path d="M476 542C488 564 516 564 529 542" stroke-width="21"/>
+    </g>
+  </g>
+  <g filter="url(#depth)">
+    <use href="#arc" clip-path="url(#front)"/>
+    <use href="#glint" transform="translate(759 282) rotate(9) scale(1.025)" fill="url(#star)" stroke="#FFF8E9" stroke-width="15"/>
+  </g>
+</svg>

@@ -1,5 +1,17 @@
 .page-index { min-height: 100vh; }
 
+.timeline-preview { padding-top: 48rpx; padding-bottom: 48rpx; }
+.timeline-preview__card {
+  padding: 48rpx 36rpx;
+  border-radius: 48rpx;
+  background: linear-gradient(145deg, #E3E4FF, #F6E5FA 60%, #FFEBDD);
+  color: #443C78;
+  text-align: center;
+}
+.timeline-preview__art { display: block; width: 300rpx; height: 226rpx; margin: 0 auto 24rpx; }
+.timeline-preview__title { display: block; font-size: 46rpx; font-weight: 700; }
+.timeline-preview__description { display: block; margin-top: 16rpx; font-size: 28rpx; line-height: 1.65; }
+
 .header-topline { display: flex; align-items: center; }
 .page-title { font-size: 42rpx; font-weight: 700; }
 .header-kicker {

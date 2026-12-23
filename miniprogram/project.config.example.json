@@ -1,5 +1,10 @@
 {
   "description": "云屿集 - 每日云彩收集",
+  "packOptions": {
+    "include": [
+      { "type": "folder", "value": "assets/share" }
+    ]
+  },
   "compileType": "miniprogram",
   "libVersion": "3.3.4",
   "appid": "your-wechat-appid",

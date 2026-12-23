@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>云屿集分享封面</title>
+<style>
+  html, body { margin: 0; }
+  svg { display: block; }
+  text { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; fill: #342d59; }
+  .wordmark { font-size: 29px; font-weight: 700; letter-spacing: 4px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 3px; fill: #594eb1; }
+  .title { font-size: 74px; font-weight: 700; letter-spacing: 1px; }
+  .tagline { font-size: 27px; fill: #514970; }
+</style>
+<!-- 默认显示好友封面。URL 加 ?moments 显示朋友圈封面。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640" role="img" aria-label="云屿集，每天收集一朵云">
+  <defs>
+    <linearGradient id="sky" x2="100%" y2="100%">
+      <stop stop-color="#eef0fb"/>
+      <stop offset=".55" stop-color="#dfd9f7"/>
+      <stop offset="1" stop-color="#ffd9c4"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff2de" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#fff2de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud-bank" x2="80%" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="cloud-shadow" x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="2.4"/>
+      </feComponentTransfer>
+      <feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#7469b2" flood-opacity=".32"/>
+    </filter>
+    <path id="sparkle" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10Z"/>
+    <g id="brand">
+      <rect width="55" height="55" rx="19" fill="#675dba"/>
+      <path d="M16 37a6 6 0 0 1 0-12 9 9 0 0 1 17-2 7 7 0 1 1 3 14Z" fill="#fff"/>
+      <text x="73" y="26" class="wordmark">云屿集</text>
+      <text x="74" y="48" class="eyebrow">DAILY COLLECTION</text>
+    </g>
+    <g id="cloud-art">
+      <circle r="138" fill="#f7f3ff" fill-opacity=".38"/>
+      <circle r="138" fill="none" stroke="#fff" stroke-opacity=".73" stroke-width="2"/>
+      <ellipse rx="172" ry="68" transform="rotate(-24)" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2.5"/>
+      <image href="../../miniprogram/assets/illustrations/illustration-hero-cloud-01.png" x="-154" y="-120" width="308" height="233" filter="url(#cloud-shadow)"/>
+      <use href="#sparkle" x="105" y="-99" fill="#fff"/>
+      <use href="#sparkle" x="-84" y="102" fill="#fff"/>
+      <circle cx="-156" cy="30" r="6" fill="#fff"/>
+      <circle cx="148" cy="-43" r="5" fill="#ffcdb8" stroke="#fff" stroke-width="2"/>
+      <circle cx="64" cy="112" r="4" fill="#fff"/>
+    </g>
+  </defs>
+  <rect width="800" height="800" fill="url(#sky)"/>
+  <g id="friend">
+    <ellipse cx="610" cy="165" rx="260" ry="230" fill="url(#light)"/>
+    <path d="M-40 543C121 493 212 613 390 566C556 521 648 418 840 483V680H-40Z" fill="url(#cloud-bank)"/>
+    <rect x="24" y="24" width="752" height="592" rx="33" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="2"/>
+    <use href="#brand" x="75" y="75"/>
+    <use href="#cloud-art" transform="translate(571 314) scale(.99)"/>
+    <text x="74" y="288" class="title">每天收集</text>
+    <text x="74" y="377" class="title">一朵云</text>
+    <rect x="77" y="415" width="44" height="5" rx="2.5" fill="#675dba"/>
+    <text x="75" y="469" class="tagline">拍下天空，留下心情</text>
+  </g>
+  <g id="moments" display="none">
+    <ellipse cx="535" cy="231" rx="310" ry="283" fill="url(#light)"/>
+    <path d="M-40 649C119 585 230 712 421 658C584 612 653 552 840 603V840H-40Z" fill="url(#cloud-bank)"/>
+    <rect x="25" y="25" width="750" height="750" rx="35" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="2"/>
+    <use href="#brand" x="276" y="73"/>
+    <use href="#cloud-art" transform="translate(400 326) scale(1.12)"/>
+    <text x="400" y="605" class="title" text-anchor="middle">每天收集一朵云</text>
+    <rect x="378" y="636" width="44" height="5" rx="2.5" fill="#675dba"/>
+    <text x="400" y="690" class="tagline" text-anchor="middle">拍下天空，留下心情</text>
+  </g>
+</svg>
+<script>
+  if (location.search === '?moments') {
+    const svg = document.querySelector('svg');
+    svg.setAttribute('height', '800');
+    svg.setAttribute('viewBox', '0 0 800 800');
+    document.getElementById('friend').setAttribute('display', 'none');
+    document.getElementById('moments').removeAttribute('display');
+  }
+</script>
+</html>

@@ -1,4 +1,11 @@
-<view class="page-index">
+<view wx:if="{{timelinePreview}}" class="timeline-preview page-column">
+  <view class="timeline-preview__card">
+    <image class="timeline-preview__art" src="/assets/illustrations/illustration-hero-cloud-01.png" mode="aspectFit" />
+    <text class="timeline-preview__title">每天收集一朵云</text>
+    <text class="timeline-preview__description">拍下今天的天空，记下当时的心情，也可以在日历里回看收集过的云朵。</text>
+  </view>
+</view>
+<view wx:else class="page-index">
   <view class="header page-column" style="padding-top: {{statusBarHeight}}px">
     <view class="header-topline" style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="page-title">今天的云</text>

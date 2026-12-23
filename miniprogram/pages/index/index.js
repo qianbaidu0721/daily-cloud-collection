@@ -9,9 +9,28 @@ const { getVisibilityLabel } = require('../../utils/visibility');
 
 const TODAY_CACHE_KEY = 'today_cloud_cache';
 const SLOW_LOAD_MS = 2000;
+const SHARE_TITLE = '云屿集｜每天收集一朵云';
+const SHARE_APP_MESSAGE_IMAGE = '/assets/share/app-message.jpg';
+const SHARE_TIMELINE_IMAGE = '/assets/share/timeline.jpg';
+const HOME_PATH = '/pages/index/index';
+
+function getShareImage(packagePath) {
+  try {
+    // Make the bundled cover accessible to the native share panel as a local file.
+    const fileSystem = wx.getFileSystemManager();
+    const fileName = packagePath.split('/').pop();
+    const localPath = `${wx.env.USER_DATA_PATH}/yunyujishare-${fileName}`;
+    fileSystem.writeFileSync(localPath, fileSystem.readFileSync(packagePath));
+    return localPath;
+  } catch (err) {
+    console.warn('准备分享封面失败', err);
+    return packagePath;
+  }
+}
 
 Page({
   data: {
+    timelinePreview: false,
     dateHeader: '',
     statusBarHeight: 20,
     navContentHeight: 44,
@@ -33,16 +52,31 @@ Page({
   },
 
   onShow() {
-    syncTabBar(this, '/pages/index/index');
+    if (this.data.timelinePreview) return;
+    syncTabBar(this, HOME_PATH);
     syncSocialFeatures(this);
     this.initPage();
   },
 
   onLoad() {
+    if (getApp().globalData.timelinePreview) {
+      this.setData({ timelinePreview: true });
+      return;
+    }
     this.setData(getNavLayout());
+    wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] });
+  },
+
+  onShareAppMessage() {
+    return { title: SHARE_TITLE, path: HOME_PATH, imageUrl: getShareImage(SHARE_APP_MESSAGE_IMAGE) };
+  },
+
+  onShareTimeline() {
+    return { title: SHARE_TITLE, query: '', imageUrl: getShareImage(SHARE_TIMELINE_IMAGE) };
   },
 
   onPullDownRefresh() {
+    if (this.data.timelinePreview) return;
     this.initPage(true).finally(() => {
       wx.stopPullDownRefresh();
     });
