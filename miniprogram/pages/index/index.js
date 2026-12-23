@@ -3,8 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatDate, formatHeaderDate, getNavLayout } = require('../../utils/util');
-const { syncTabBar } = require('../../utils/tabbar');
-const { isSocialEnabled } = require('../../utils/features');
+const { syncTabBar, syncSocialFeatures } = require('../../utils/tabbar');
+const { isShareCardEnabled } = require('../../utils/features');
 const { getVisibilityLabel } = require('../../utils/visibility');
 
 const TODAY_CACHE_KEY = 'today_cloud_cache';
@@ -28,12 +28,13 @@ Page({
     todayCloud: null,
     moodEmoji: '☁️',
     moodDisplayLabel: '平静',
-    socialEnabled: true,
+    socialEnabled: false,
+    shareCardEnabled: false,
   },
 
   onShow() {
     syncTabBar(this, '/pages/index/index');
-    this.setData({ socialEnabled: isSocialEnabled() });
+    syncSocialFeatures(this);
     this.initPage();
   },
 
@@ -176,6 +177,7 @@ Page({
 
   /** 进入分享卡片页 */
   goShareCard() {
+    if (!isShareCardEnabled()) return;
     const cloudId = this.data.todayCloud?.id;
     if (!cloudId) return;
     wx.navigateTo({

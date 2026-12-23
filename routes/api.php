@@ -37,7 +37,8 @@ Route::prefix('v1')->group(function () {
                 ->middleware('feature.social');
             Route::post('/batch-share', [CloudController::class, 'batchShare'])
                 ->middleware('feature.social');
-            Route::post('/card', [CloudController::class, 'generateCard']);
+            Route::post('/card', [CloudController::class, 'generateCard'])
+                ->middleware('feature.social');
             Route::patch('/{id}/visibility', [CloudController::class, 'updateVisibility'])
                 ->whereNumber('id')
                 ->middleware('feature.social');

@@ -4,11 +4,13 @@ const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatCardDate, getNavLayout } = require('../../utils/util');
 const { syncTabBar, guardPlazaPage } = require('../../utils/tabbar');
+const { isPlazaEnabled } = require('../../utils/features');
 
 Page({
   data: {
     statusBarHeight: 20,
     navBarHeight: 64,
+    plazaEnabled: false,
     items: [],
     page: 1,
     lastPage: 1,
@@ -25,8 +27,10 @@ Page({
   },
 
   async onShow() {
+    this.setData({ plazaEnabled: false, detailCloud: null });
     const ok = await guardPlazaPage();
     if (!ok) return;
+    this.setData({ plazaEnabled: true });
     syncTabBar(this, '/pages/plaza/plaza');
     this.resetAndLoad();
   },
@@ -67,6 +71,7 @@ Page({
   },
 
   async loadList(page = 1, isLoadMore = false) {
+    if (!isPlazaEnabled()) return;
     if (this.data.loading || this.data.loadingMore) return;
 
     if (isLoadMore) {
@@ -118,6 +123,7 @@ Page({
   },
 
   async onCardTap(e) {
+    if (!isPlazaEnabled()) return;
     const id = Number(e.detail?.id);
     if (!id) return;
 

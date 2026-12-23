@@ -3,8 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { WEEKDAYS_MON, getMoodDisplay } = require('../../utils/constants');
 const { MSG, showFail, showInfo } = require('../../utils/toast');
 const { buildMonthCalendar, formatCardDate, formatDate, getNavLayout } = require('../../utils/util');
-const { syncTabBar } = require('../../utils/tabbar');
-const { isSocialEnabled } = require('../../utils/features');
+const { syncTabBar, syncSocialFeatures } = require('../../utils/tabbar');
+const { isShareCardEnabled } = require('../../utils/features');
 const { getVisibilityLabel } = require('../../utils/visibility');
 const SLOW_LOAD_MS = 2000;
 
@@ -32,7 +32,8 @@ Page({
     selectedDisplayDate: '',
     selectedCloud: null,
     selectedHasCloud: false,
-    socialEnabled: true,
+    socialEnabled: false,
+    shareCardEnabled: false,
   },
 
   onLoad() {
@@ -57,7 +58,7 @@ Page({
 
   onShow() {
     syncTabBar(this, '/pages/calendar/calendar');
-    this.setData({ socialEnabled: isSocialEnabled() });
+    syncSocialFeatures(this);
     const { year, month } = this.data;
     if (year && month) {
       this.loadCalendar(year, month);
@@ -273,6 +274,7 @@ Page({
   },
 
   goShareCard() {
+    if (!isShareCardEnabled()) return;
     const cloudId = this.data.selectedCloud?.id;
     if (!cloudId) return;
     wx.navigateTo({

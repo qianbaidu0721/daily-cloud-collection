@@ -22,7 +22,8 @@ class AppConfigController extends Controller
                 'social_enabled' => $socialEnabled,
                 'plaza_enabled' => $socialEnabled,
                 'public_share_enabled' => $socialEnabled,
+                'share_card_enabled' => $socialEnabled,
             ],
-        ]);
+        ])->header('Cache-Control', 'no-store');
     }
 }

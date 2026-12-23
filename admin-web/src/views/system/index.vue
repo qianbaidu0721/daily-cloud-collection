@@ -35,7 +35,7 @@ async function onSocialChange(value: string | number | boolean) {
     const data = await updateSettings({ social_enabled: enabled })
     socialEnabled.value = !!data.social_enabled
     settingsTableReady.value = data.settings_table_ready !== false
-    ElMessage.success(enabled ? '已开启广场与共享' : '已关闭广场与共享（小程序将隐藏入口）')
+    ElMessage.success(enabled ? '已开启广场与分享' : '已关闭广场与分享')
   } catch {
     socialEnabled.value = !enabled
   } finally {
@@ -52,7 +52,7 @@ onMounted(() => {
   <div class="page-system" v-loading="loading">
     <div class="page-header">
       <h2>系统设置</h2>
-      <p class="page-desc">管理小程序功能开关，修改后即时生效（用户重新打开小程序后可见）。</p>
+      <p class="page-desc">管理对所有用户生效的功能开关。小程序重新进入前台时刷新功能配置。</p>
     </div>
 
     <el-alert
@@ -72,10 +72,9 @@ onMounted(() => {
 
       <div class="setting-row">
         <div class="setting-text">
-          <div class="setting-title">广场与共享</div>
+          <div class="setting-title">广场与分享</div>
           <div class="setting-hint">
-            关闭后：小程序隐藏「广场」Tab、共享开关与「已共享」标识；相关公开接口也会拒绝访问。
-            个人主体过审时可关闭，通过后再开启。
+            关闭后会隐藏广场、公开共享和分享卡片入口。后端同时关闭公开共享和卡片生成接口，个人记录仍可使用。
           </div>
         </div>
         <el-switch

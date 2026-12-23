@@ -50,7 +50,7 @@
         <text wx:if="{{todayCloud.location_city}}" class="info-chip">📍 {{todayCloud.location_city}}</text>
         <text class="info-chip" wx:if="{{socialEnabled}}">{{visibilityLabel}}</text>
       </view>
-      <view class="collect-cta collect-cta--uploaded" bindtap="goShareCard">✨ 制作分享卡片</view>
+      <view wx:if="{{shareCardEnabled}}" class="collect-cta collect-cta--uploaded" bindtap="goShareCard">✨ 制作分享卡片</view>
       <text class="preview-hint" bindtap="previewTodayCloud">点击卡片预览大图</text>
       <text wx:if="{{loadFailed}}" class="preview-hint" bindtap="retryLoad">更新失败，点击重试</text>
     </block>

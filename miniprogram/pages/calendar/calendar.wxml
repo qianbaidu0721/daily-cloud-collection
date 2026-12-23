@@ -90,7 +90,7 @@
             <text wx:if="{{selectedCloud.location_city}}" class="preview-city">📍 {{selectedCloud.location_city}}</text>
             <text wx:if="{{selectedCloud.note}}" class="preview-note">{{selectedCloud.note}}</text>
             <text class="preview-link">查看这朵云 →</text>
-            <view class="preview-share-btn" catchtap="goShareCard">✨ 制作分享卡片</view>
+            <view wx:if="{{shareCardEnabled}}" class="preview-share-btn" catchtap="goShareCard">✨ 制作分享卡片</view>
           </view>
         </view>
 

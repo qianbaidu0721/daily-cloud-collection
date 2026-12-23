@@ -117,7 +117,7 @@ Nginx 参考：[deploy/nginx.conf.example](deploy/nginx.conf.example)
 | 变量 | 说明 |
 |------|------|
 | `WECHAT_APPID` / `WECHAT_SECRET` | 小程序凭证 |
-| `FEATURE_SOCIAL_ENABLED` | 广场/共享默认开关（可被管理后台覆盖） |
+| `FEATURE_SOCIAL_ENABLED` | 广场、公开共享及分享卡片的默认开关，可由管理后台「系统设置 → 广场与分享」覆盖。对所有用户生效。关闭后会禁用相关接口，但不会撤回已保存的图片或让既有静态图片链接失效。 |
 | `WECHAT_SEC_CHECK_ENABLED` | 是否启用内容安全（默认 true） |
 | `WECHAT_MSG_TOKEN` | 消息推送 Token（图片异步审核回调） |
 | `JWT_SECRET` | `php artisan jwt:secret` 生成 |

@@ -3,8 +3,8 @@ const { ensureLogin } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatCardDate, getNavLayout } = require('../../utils/util');
-const { syncTabBar } = require('../../utils/tabbar');
-const { isSocialEnabled } = require('../../utils/features');
+const { syncTabBar, syncSocialFeatures } = require('../../utils/tabbar');
+const { isPublicShareEnabled, isShareCardEnabled } = require('../../utils/features');
 const { getVisibilityLabel } = require('../../utils/visibility');
 
 Page({
@@ -23,7 +23,8 @@ Page({
     visibilityLoading: false,
     batchShareLoading: false,
     privateCount: 0,
-    socialEnabled: true,
+    socialEnabled: false,
+    shareCardEnabled: false,
   },
 
   onLoad() {
@@ -32,7 +33,7 @@ Page({
 
   onShow() {
     syncTabBar(this, '/pages/list/list');
-    this.setData({ socialEnabled: isSocialEnabled() });
+    syncSocialFeatures(this);
     const app = getApp();
     if (app.globalData.selectedCalendarCloud) {
       this.setData({ detailCloud: this.enrichItem(app.globalData.selectedCalendarCloud) });
@@ -156,7 +157,7 @@ Page({
   },
 
   async toggleDetailVisibility() {
-    if (!this.data.socialEnabled) return;
+    if (!isPublicShareEnabled()) return;
     const cloud = this.data.detailCloud;
     if (!cloud || this.data.visibilityLoading) return;
 
@@ -185,7 +186,7 @@ Page({
   },
 
   batchShareAll() {
-    if (!this.data.socialEnabled) return;
+    if (!isPublicShareEnabled()) return;
     if (this.data.batchShareLoading || this.data.items.length === 0) return;
 
     wx.showModal({
@@ -221,6 +222,7 @@ Page({
 
   /** 进入分享卡片页 */
   goShareCard() {
+    if (!isShareCardEnabled()) return;
     const cloudId = this.data.detailCloud?.id;
     if (!cloudId) return;
     this.setData({ detailCloud: null });

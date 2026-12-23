@@ -1,56 +1,60 @@
 const { get } = require('./request');
 
 const DEFAULT_FEATURES = {
-  social_enabled: true,
-  plaza_enabled: true,
-  public_share_enabled: true,
+  social_enabled: false,
+  plaza_enabled: false,
+  public_share_enabled: false,
+  share_card_enabled: false,
 };
 
 let cached = null;
 let loadingPromise = null;
+let expiresAt = 0;
 
 function getFeatures() {
   return cached || { ...DEFAULT_FEATURES };
 }
 
-function isSocialEnabled() {
-  return !!getFeatures().social_enabled;
+function isPublicShareEnabled() {
+  return getFeatures().public_share_enabled;
+}
+
+function isPlazaEnabled() {
+  return getFeatures().plaza_enabled;
+}
+
+function isShareCardEnabled() {
+  return getFeatures().share_card_enabled;
+}
+
+function setFeatures(payload) {
+  const enabled = payload?.social_enabled === true;
+  cached = {
+    social_enabled: enabled,
+    plaza_enabled: enabled && payload.plaza_enabled === true,
+    public_share_enabled: enabled && payload.public_share_enabled === true,
+    share_card_enabled: enabled && payload.share_card_enabled === true,
+  };
+  expiresAt = Date.now() + (payload ? 30000 : 5000);
+  return cached;
 }
 
 /**
- * 拉取服务端功能开关（可重复调用，有缓存）
+ * 同时只发送一次配置请求，失败时关闭相关功能。
  */
 function loadFeatures(force = false) {
-  if (!force && cached) {
-    return Promise.resolve(cached);
-  }
-  if (!force && loadingPromise) {
+  if (loadingPromise) {
     return loadingPromise;
   }
+  if (!force && cached && Date.now() < expiresAt) {
+    return Promise.resolve(cached);
+  }
 
-  loadingPromise = get('/config', {}, { auth: false, loading: false })
-    .then((res) => {
-      const features = {
-        ...DEFAULT_FEATURES,
-        ...(res.data?.features || {}),
-      };
-      cached = features;
-      try {
-        const app = getApp();
-        if (app?.globalData) {
-          app.globalData.features = features;
-        }
-      } catch {
-        // App 未就绪时忽略
-      }
-      return features;
-    })
+  loadingPromise = get('/config', {}, { auth: false, loading: false, silent: true })
+    .then((res) => setFeatures(res.data?.features))
     .catch((err) => {
-      console.warn('加载功能配置失败，使用默认值', err);
-      if (!cached) {
-        cached = { ...DEFAULT_FEATURES };
-      }
-      return cached;
+      console.warn('加载功能配置失败，关闭广场与分享功能', err);
+      return setFeatures();
     })
     .finally(() => {
       loadingPromise = null;
@@ -60,8 +64,9 @@ function loadFeatures(force = false) {
 }
 
 module.exports = {
-  DEFAULT_FEATURES,
   getFeatures,
-  isSocialEnabled,
+  isPublicShareEnabled,
+  isPlazaEnabled,
+  isShareCardEnabled,
   loadFeatures,
 };

@@ -5,7 +5,7 @@ const { saveCardToAlbum } = require('../../utils/share-card');
 const { MSG, showFail } = require('../../utils/toast');
 const { getVisibilityLabel } = require('../../utils/visibility');
 const { getNavLayout } = require('../../utils/util');
-const { isSocialEnabled, loadFeatures } = require('../../utils/features');
+const { isShareCardEnabled, loadFeatures } = require('../../utils/features');
 
 Page({
   data: {
@@ -21,7 +21,9 @@ Page({
     loadFailed: false,
     visibilityLabel: '',
     cardUrl: '',
-    socialEnabled: true,
+    socialEnabled: false,
+    shareCardEnabled: false,
+    featureChecked: false,
   },
 
   onLoad(options) {
@@ -31,27 +33,43 @@ Page({
     this.setData({
       ...layout,
       cloudId: cloudId || null,
-      socialEnabled: isSocialEnabled(),
     });
+  },
 
-    loadFeatures().then(() => {
-      this.setData({ socialEnabled: isSocialEnabled() });
+  async onShow() {
+    const features = await loadFeatures();
+    const shareCardEnabled = features.share_card_enabled;
+    this.setData({
+      featureChecked: true,
+      shareCardEnabled,
+      socialEnabled: features.public_share_enabled,
     });
+    if (!shareCardEnabled) {
+      this.setData({ cloud: null, cardUrl: '', loading: false, loadFailed: false });
+      return;
+    }
 
-    if (cloudId) {
-      this.loadCloud(cloudId);
+    const { cloudId, cloud } = this.data;
+    if (cloudId && !cloud) {
+      await this.loadCloud(cloudId);
     } else {
       this.setData({ loading: false });
     }
   },
 
   async loadCloud(cloudId) {
+    if (!isShareCardEnabled() || this._loadingCloud) return;
+    this._loadingCloud = true;
     this.setData({ loading: true, loadFailed: false });
 
     try {
       await ensureLogin();
       const res = await api.getCloudDetail(cloudId, { silent: true });
       const cloud = res.data;
+      if (!isShareCardEnabled()) {
+        this.setData({ loading: false });
+        return;
+      }
       const moodDisplay = getMoodDisplay(cloud?.mood);
 
       this.setData({
@@ -63,6 +81,8 @@ Page({
     } catch (err) {
       console.error('加载云朵失败', err);
       this.setData({ cloud: null, loading: false, loadFailed: err.statusCode !== 404 });
+    } finally {
+      this._loadingCloud = false;
     }
   },
 
@@ -72,11 +92,12 @@ Page({
 
   async generateCard() {
     const { cloudId, generating } = this.data;
-    if (!cloudId || generating) return;
+    if (!isShareCardEnabled() || !cloudId || generating) return;
 
     this.setData({ generating: true });
     try {
       const res = await api.generateCloudCard(cloudId, true);
+      if (!isShareCardEnabled()) return;
       if (!res.data?.card_url) {
         showFail('卡片生成失败，请重试');
         return;
@@ -90,12 +111,13 @@ Page({
   },
 
   previewCard() {
+    if (!isShareCardEnabled()) return;
     const url = this.data.cardUrl;
     if (url) wx.previewImage({ urls: [url], current: url });
   },
 
   async saveCard() {
-    if (!this.data.cardUrl || this.data.saving) return;
+    if (!isShareCardEnabled() || !this.data.cardUrl || this.data.saving) return;
     this.setData({ saving: true });
     try {
       await saveCardToAlbum(this.data.cardUrl);

@@ -13,7 +13,7 @@ class EnsureSocialFeatureEnabled
         if (! config('features.social_enabled', true)) {
             return response()->json([
                 'code' => 40301,
-                'msg' => '广场与共享功能暂未开放',
+                'msg' => '广场与分享功能暂未开放',
                 'data' => null,
             ], 403);
         }

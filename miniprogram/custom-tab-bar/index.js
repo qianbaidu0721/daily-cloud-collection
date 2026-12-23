@@ -1,7 +1,7 @@
 /**
  * 自定义 tabBar：可根据服务端开关隐藏「广场」
  */
-const { isSocialEnabled, loadFeatures } = require('../utils/features');
+const { isPlazaEnabled, loadFeatures } = require('../utils/features');
 
 const ALL_TABS = [
   {
@@ -34,7 +34,7 @@ const ALL_TABS = [
 Component({
   data: {
     selected: 0,
-    list: ALL_TABS,
+    list: ALL_TABS.filter((item) => !item.socialOnly),
   },
 
   lifetimes: {
@@ -52,8 +52,7 @@ Component({
   methods: {
     async refreshTabs() {
       await loadFeatures();
-      const social = isSocialEnabled();
-      const list = ALL_TABS.filter((item) => !item.socialOnly || social);
+      const list = ALL_TABS.filter((item) => !item.socialOnly || isPlazaEnabled());
       this.setData({ list });
     },
 
@@ -68,7 +67,7 @@ Component({
     onSwitch(e) {
       const path = e.currentTarget.dataset.path;
       const index = Number(e.currentTarget.dataset.index);
-      if (!path) return;
+      if (!path || (this.data.list[index]?.socialOnly && !isPlazaEnabled())) return;
       this.setData({ selected: index });
       wx.switchTab({ url: path });
     },

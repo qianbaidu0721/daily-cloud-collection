@@ -3,7 +3,7 @@ const { ensureLogin } = require('../../utils/auth');
 const { CLOUD_TYPES, MOODS } = require('../../utils/constants');
 const { MSG, showSuccess, showInfo } = require('../../utils/toast');
 const { formatDate, getNavLayout } = require('../../utils/util');
-const { isSocialEnabled, loadFeatures } = require('../../utils/features');
+const { isPublicShareEnabled, loadFeatures } = require('../../utils/features');
 
 Page({
   data: {
@@ -31,7 +31,7 @@ Page({
     submitting: false,
     submitError: '',
     isPublic: false,
-    socialEnabled: true,
+    socialEnabled: false,
     showUploadProgress: false,
     uploadProgress: 0,
     uploadPhase: 'prepare',
@@ -52,13 +52,13 @@ Page({
     this.initPage();
   },
 
+  async onShow() {
+    const { public_share_enabled: socialEnabled } = await loadFeatures();
+    this.setData(socialEnabled ? { socialEnabled } : { socialEnabled, isPublic: false });
+  },
+
   async initPage() {
     try {
-      await loadFeatures();
-      this.setData({
-        socialEnabled: isSocialEnabled(),
-        isPublic: false,
-      });
       await ensureLogin();
       const res = await api.getTodayStatus();
       if (res.data?.uploaded) {
@@ -232,7 +232,7 @@ Page({
   },
 
   onPublicToggle(e) {
-    this.setData({ isPublic: e.detail.value });
+    this.setData({ isPublic: isPublicShareEnabled() && e.detail.value });
   },
 
   fetchLocation() {
@@ -345,7 +345,7 @@ Page({
         mood_label: form.mood_label,
         collect_date: formatDate(),
         note: form.note || '',
-        is_public: isPublic ? '1' : '0',
+        is_public: isPublic && isPublicShareEnabled() ? '1' : '0',
       };
 
       if (form.cloud_type) {

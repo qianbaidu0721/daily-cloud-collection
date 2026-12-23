@@ -9,7 +9,16 @@
   <!-- 主内容：云朵预览 -->
   <scroll-view class="page-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <view class="page-column share-body">
-      <view wx:if="{{loading}}" class="page-loading">
+      <view wx:if="{{!featureChecked}}" class="page-loading">
+        <text class="page-loading__text">正在检查功能配置…</text>
+      </view>
+
+      <view wx:elif="{{!shareCardEnabled}}" class="empty-state-box">
+        <text class="empty-state-box__title">分享卡片暂未开放</text>
+        <view class="empty-state-box__btn" bindtap="onClose">返回</view>
+      </view>
+
+      <view wx:elif="{{loading}}" class="page-loading">
         <text class="page-loading__icon cloud-loading">☁️</text>
         <text class="page-loading__text">加载中...</text>
       </view>
@@ -52,7 +61,7 @@
     </view>
   </scroll-view>
 
-  <view wx:if="{{cloud}}" class="page-actions">
+  <view wx:if="{{shareCardEnabled && cloud}}" class="page-actions">
     <view class="page-column">
       <button
         wx:if="{{!cardUrl}}"

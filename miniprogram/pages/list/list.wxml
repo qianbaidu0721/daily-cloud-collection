@@ -96,7 +96,7 @@
         <text>{{detailCloud.visibilityLabel}}</text>
         <text class="detail-visibility-action">{{visibilityLoading ? '处理中…' : (detailCloud.is_public ? '设为私密' : '共享到广场')}}</text>
       </view>
-      <view class="detail-share-link" catchtap="goShareCard">✨ 制作分享卡片 →</view>
+      <view wx:if="{{shareCardEnabled}}" class="detail-share-link" catchtap="goShareCard">✨ 制作分享卡片 →</view>
     </view>
   </view>
 </view>
