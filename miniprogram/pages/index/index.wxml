@@ -9,6 +9,11 @@
   <view class="header page-column" style="padding-top: {{statusBarHeight}}px">
     <view class="header-topline" style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="page-title">今天的云</text>
+      <view class="profile-entry" bindtap="openProfile" aria-label="打开个人资料">
+        <image wx:if="{{profileAvatar && !profileAvatarFailed}}" class="profile-entry__avatar" src="{{profileAvatar}}" mode="aspectFill" binderror="onProfileAvatarError" />
+        <view wx:else class="profile-entry__avatar profile-entry__avatar--default">☁</view>
+        <text class="profile-entry__name">{{profileNickname}}</text>
+      </view>
     </view>
     <text class="header-kicker">DAILY COLLECTION</text>
     <text class="date-text">{{dateHeader}}</text>

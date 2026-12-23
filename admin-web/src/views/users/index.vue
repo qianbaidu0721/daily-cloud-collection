@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Refresh, Search } from '@element-plus/icons-vue'
+import { Refresh, Search, Cloudy } from '@element-plus/icons-vue'
 import { fetchUsers, type UserSummary } from '@/api/users'
 import PageHeading from '@/components/PageHeading.vue'
 
@@ -65,7 +65,7 @@ onMounted(loadData)
 
 <template>
   <div class="admin-page">
-  <PageHeading title="用户管理" description="搜索用户并查看个人收集记录。">
+  <PageHeading title="用户管理" description="展示用户当前设置的头像与昵称，未设置时使用云屿集默认资料。">
     <el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button>
   </PageHeading>
   <el-card shadow="never">
@@ -88,14 +88,15 @@ onMounted(loadData)
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column label="头像" width="80">
         <template #default="{ row }">
-          <el-avatar :size="36" :src="row.avatar || undefined">
-            {{ row.nickname?.[0] || 'U' }}
+          <el-avatar :size="40" :src="row.avatar || undefined" :class="{ 'default-user-avatar': !row.avatar }">
+            <el-icon v-if="!row.avatar"><Cloudy /></el-icon>
+            <template v-else>{{ row.nickname?.[0] || '云' }}</template>
           </el-avatar>
         </template>
       </el-table-column>
       <el-table-column prop="nickname" label="昵称" min-width="120">
         <template #default="{ row }">
-          {{ row.nickname || '—' }}
+          {{ row.nickname || '云朵旅人' }}
         </template>
       </el-table-column>
       <el-table-column prop="openid" label="OpenID" min-width="185" show-overflow-tooltip />
@@ -124,4 +125,5 @@ onMounted(loadData)
 
 <style scoped>
 .user-search { display: flex; align-items: center; gap: 8px; max-width: 360px; margin-bottom: 16px; }
+.default-user-avatar { background: linear-gradient(145deg, #eeeaff, #fff0e4); color: #7469c2; font-size: 19px; }
 </style>

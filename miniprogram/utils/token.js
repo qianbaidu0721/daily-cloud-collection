@@ -7,6 +7,14 @@ function getToken() {
 
 function saveAuth(token, user) {
   wx.setStorageSync(TOKEN_KEY, token);
+  saveUser(user);
+}
+
+function getUser() {
+  return wx.getStorageSync(USER_KEY) || {};
+}
+
+function saveUser(user) {
   wx.setStorageSync(USER_KEY, user || {});
 }
 
@@ -17,6 +25,8 @@ function clearAuth() {
 
 module.exports = {
   getToken,
+  getUser,
   saveAuth,
+  saveUser,
   clearAuth,
 };

@@ -91,7 +91,7 @@ class UserController extends Controller
     {
         return [
             'id' => $user->id,
-            'nickname' => $user->nickname,
+            'nickname' => $user->nickname ?: '云朵旅人',
             'avatar' => $user->avatar,
             'openid' => $this->maskOpenid($user->openid),
             'total_days' => (int) $user->total_days,

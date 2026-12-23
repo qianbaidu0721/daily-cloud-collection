@@ -1,5 +1,5 @@
 const { post } = require('./request');
-const { getToken, saveAuth, clearAuth } = require('./token');
+const { getToken, getUser, saveAuth, saveUser, clearAuth } = require('./token');
 
 /**
  * 微信登录并换取 JWT
@@ -38,7 +38,9 @@ async function ensureLogin() {
 
 module.exports = {
   getToken,
+  getUser,
   saveAuth,
+  saveUser,
   clearAuth,
   login,
   ensureLogin,

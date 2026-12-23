@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CloudController;
 use App\Http\Controllers\Api\CloudTypeController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,6 +23,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
 
     Route::middleware('auth:api')->group(function () {
+        Route::get('/profile', [UserProfileController::class, 'show']);
+        Route::patch('/profile', [UserProfileController::class, 'update']);
+        Route::post('/profile/avatar', [UserProfileController::class, 'uploadAvatar']);
         Route::get('/cloud-types', [CloudTypeController::class, 'index']);
         Route::get('/location/reverse', [LocationController::class, 'reverse']);
 

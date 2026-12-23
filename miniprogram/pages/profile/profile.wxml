@@ -1,0 +1,45 @@
+<view class="profile-page page-column">
+  <view class="profile-hero">
+    <view class="profile-orbit profile-orbit--one"></view>
+    <view class="profile-orbit profile-orbit--two"></view>
+    <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploadingAvatar || loading || saving}}" aria-label="选择微信头像">
+      <image wx:if="{{avatar && !avatarFailed}}" class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="onAvatarError" />
+      <view wx:else class="profile-avatar profile-avatar--default"><text>☁</text></view>
+      <view class="avatar-edit-badge">＋</view>
+    </button>
+    <text class="profile-display-name">{{nickname || '云朵旅人'}}</text>
+    <text class="profile-subtitle">每天留下一朵云，也留下当时的自己</text>
+    <text class="avatar-tip">点击头像，可从微信头像中选择</text>
+  </view>
+
+  <view class="profile-section">
+    <view class="section-heading">
+      <text class="section-title">个人信息</text>
+      <text class="section-caption">头像会保存到云屿集</text>
+    </view>
+
+    <view class="field-card">
+      <view class="field-label-row">
+        <text class="field-label">昵称</text>
+        <text class="field-length">{{nickname.length}} / 32</text>
+      </view>
+      <input
+        class="nickname-input"
+        type="nickname"
+        value="{{nickname}}"
+        maxlength="32"
+        placeholder="选择微信昵称，或输入自定义昵称"
+        placeholder-class="nickname-placeholder"
+        bindinput="onNicknameInput"
+        disabled="{{loading || saving}}"
+      />
+      <text class="field-help">使用微信昵称时，可点击输入框选择；也可以直接编辑文字</text>
+    </view>
+
+    <button class="save-button {{nicknameChanged ? '' : 'save-button--quiet'}}" bindtap="saveNickname" disabled="{{loading || saving || !nicknameChanged}}" loading="{{saving}}">
+      {{saving ? '保存中...' : '保存昵称'}}
+    </button>
+  </view>
+
+  <view class="profile-note"><text class="note-mark">✦</text><text>资料修改后会同步到小程序的个人资料展示</text></view>
+</view>

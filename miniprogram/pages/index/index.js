@@ -1,5 +1,5 @@
 const api = require('../../utils/api');
-const { ensureLogin } = require('../../utils/auth');
+const { ensureLogin, getUser } = require('../../utils/auth');
 const { getMoodDisplay } = require('../../utils/constants');
 const { MSG, showInfo } = require('../../utils/toast');
 const { formatDate, formatHeaderDate, getNavLayout } = require('../../utils/util');
@@ -49,13 +49,34 @@ Page({
     moodDisplayLabel: '平静',
     socialEnabled: false,
     shareCardEnabled: false,
+    profileNickname: '云朵旅人',
+    profileAvatar: '',
+    profileAvatarFailed: false,
   },
 
   onShow() {
     if (this.data.timelinePreview) return;
     syncTabBar(this, HOME_PATH);
     syncSocialFeatures(this);
+    this.syncProfilePreview();
     this.initPage();
+  },
+
+  syncProfilePreview() {
+    const user = getUser() || {};
+    this.setData({
+      profileNickname: user.nickname || '云朵旅人',
+      profileAvatar: user.avatar || '',
+      profileAvatarFailed: false,
+    });
+  },
+
+  onProfileAvatarError() {
+    this.setData({ profileAvatarFailed: true });
+  },
+
+  openProfile() {
+    wx.navigateTo({ url: '/pages/profile/profile' });
   },
 
   onLoad() {

@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, Cloudy } from '@element-plus/icons-vue'
 import { fetchUser, fetchUserClouds, type UserDetail, type UserCloudItem } from '@/api/users'
 import { moodLabel } from '@/api/clouds'
 
@@ -76,11 +76,13 @@ onMounted(async () => {
 
     <el-card v-if="user" shadow="never" class="info-card">
       <div class="user-profile">
-        <el-avatar :size="64" :src="user.avatar || undefined">
-          {{ user.nickname?.[0] || 'U' }}
+        <el-avatar :size="72" :src="user.avatar || undefined" :class="{ 'default-user-avatar': !user.avatar }">
+          <el-icon v-if="!user.avatar"><Cloudy /></el-icon>
+          <template v-else>{{ user.nickname?.[0] || '云' }}</template>
         </el-avatar>
         <div class="user-meta">
-          <h2>{{ user.nickname || '未设置昵称' }}</h2>
+          <h2>{{ user.nickname || '云朵旅人' }}</h2>
+          <span class="profile-source">{{ user.avatar ? '已设置头像' : '默认云朵头像' }} · 云屿集默认昵称可随时修改</span>
           <p>OpenID：{{ user.openid }}</p>
           <p>注册时间：{{ user.created_at || '—' }}</p>
         </div>
@@ -179,6 +181,9 @@ onMounted(async () => {
   margin: 0 0 8px;
   font-size: 20px;
 }
+
+.default-user-avatar { flex: none; background: linear-gradient(145deg, #eeeaff, #fff0e4); color: #7469c2; font-size: 29px; }
+.profile-source { display: inline-block; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px; background: #f4f2fb; color: #817c9d; font-size: 11px; }
 
 .user-meta p {
   margin: 0 0 4px;

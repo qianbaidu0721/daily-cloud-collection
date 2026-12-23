@@ -5,7 +5,8 @@
     "pages/list/list",
     "pages/calendar/calendar",
     "pages/plaza/plaza",
-    "pages/share-card/share-card"
+    "pages/share-card/share-card",
+    "pages/profile/profile"
   ],
   "window": {
     "navigationStyle": "default",

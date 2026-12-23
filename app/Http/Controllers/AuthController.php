@@ -87,11 +87,18 @@ class AuthController extends Controller
 
         $user = User::firstOrCreate(
             ['openid' => $openid],
-            ['unionid' => $unionid]
+            ['unionid' => $unionid, 'nickname' => '云朵旅人']
         );
 
+        $defaults = [];
         if ($unionid && $user->unionid !== $unionid) {
-            $user->update(['unionid' => $unionid]);
+            $defaults['unionid'] = $unionid;
+        }
+        if (! $user->nickname) {
+            $defaults['nickname'] = '云朵旅人';
+        }
+        if ($defaults) {
+            $user->update($defaults);
         }
 
         $token = JWTAuth::fromUser($user);

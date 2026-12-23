@@ -1,4 +1,4 @@
-const { get, post, uploadCloud, uploadFile } = require('./request');
+const { get, post, patch, uploadCloud, uploadFile } = require('./request');
 
 /**
  * 查询今日是否已收集
@@ -141,6 +141,22 @@ function getAppConfig() {
   return get('/config', {}, { auth: false, loading: false });
 }
 
+function getProfile() {
+  return get('/profile', {}, { silent: true });
+}
+
+function updateProfile(nickname) {
+  return patch('/profile', { nickname }, { silent: true });
+}
+
+function uploadAvatar(filePath) {
+  return uploadFile('/profile/avatar', filePath, {}, {
+    name: 'avatar',
+    loadingTitle: '正在保存头像...',
+    silent: true,
+  });
+}
+
 module.exports = {
   getTodayStatus,
   getCloudList,
@@ -157,4 +173,7 @@ module.exports = {
   batchShareClouds,
   generateCloudCard,
   getAppConfig,
+  getProfile,
+  updateProfile,
+  uploadAvatar,
 };
