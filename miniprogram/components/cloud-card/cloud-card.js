@@ -3,6 +3,9 @@ const { formatCardDate } = require('../../utils/util');
 Component({
   properties: {
     fitPhoto: Boolean,
+    collection: Boolean,
+    moodIcon: Number,
+    moodLabel: String,
     imageUrl: {
       type: String,
       value: '',

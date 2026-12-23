@@ -12,6 +12,7 @@ Page({
     statusBarHeight: 20,
     navBarHeight: 64,
     items: [],
+    totalClouds: 0,
     page: 1,
     lastPage: 1,
     loading: false,
@@ -57,6 +58,7 @@ Page({
   async resetAndLoad() {
     this.setData({
       items: [],
+      totalClouds: 0,
       page: 1,
       lastPage: 1,
       noMore: false,
@@ -73,8 +75,8 @@ Page({
       is_public: !!item.is_public,
       visibilityLabel: getVisibilityLabel(item),
       displayDate: formatCardDate(item.collect_date),
-      moodEmoji: moodDisplay.emoji,
       moodLabel: moodDisplay.label,
+      moodIcon: moodDisplay.value,
     };
   },
 
@@ -106,6 +108,7 @@ Page({
 
       this.setData({
         items: allItems,
+        totalClouds: pagination.total ?? allItems.length,
         page: currentPage,
         lastPage,
         noMore: currentPage >= lastPage,

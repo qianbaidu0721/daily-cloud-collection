@@ -2,20 +2,32 @@
   <view class="page-header page-column" style="padding-top: {{statusBarHeight}}px">
     <view class="nav-bar" style="min-height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="nav-title">我的云朵集</text>
+    </view>
+    <view class="collection-toolbar">
+      <view class="collection-heading">
+        <text class="collection-heading__title">全部收藏</text>
+        <text wx:if="{{!showSkeleton && (!loadFailed || items.length)}}" class="collection-count">{{totalClouds}} 朵</text>
+      </view>
       <view
         wx:if="{{socialEnabled && items.length > 0}}"
-        class="nav-action {{batchShareLoading ? 'disabled' : ''}}"
+        class="collection-share {{batchShareLoading ? 'collection-share--disabled' : ''}}"
+        aria-role="button"
+        aria-disabled="{{batchShareLoading}}"
+        hover-class="collection-share--pressed"
         bindtap="batchShareAll"
-      >一键共享</view>
+      >
+        <image class="collection-icon" src="/assets/icons/collection/share.png" mode="aspectFit" />
+        <text>{{batchShareLoading ? '共享中' : '一键共享'}}</text>
+      </view>
     </view>
   </view>
 
   <view class="gallery-body page-column tab-content">
     <!-- 首次加载骨架屏 -->
-    <view wx:if="{{showSkeleton}}" class="skeleton-grid">
-      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton-grid__item">
-        <view class="skeleton-card">
-          <view class="skeleton-card__image" />
+    <view wx:if="{{showSkeleton}}" class="collection-grid">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton-card collection-skeleton">
+        <view class="skeleton-card__image collection-skeleton__image" />
+        <view class="collection-skeleton__caption">
           <view class="skeleton-card__line" />
           <view class="skeleton-card__line skeleton-card__line--short" />
         </view>
@@ -24,7 +36,7 @@
 
     <!-- 空状态 -->
     <view wx:elif="{{items.length === 0 && !loading && !loadFailed}}" class="empty-state-box">
-      <text class="empty-state-box__icon empty-state-box__icon--lg">☁️</text>
+      <image class="collection-empty-icon" src="/assets/icons/collection/mood-3.png" mode="aspectFit" />
       <text class="empty-state-box__title">这里还没有云朵</text>
       <text class="empty-state-box__sub">去拍第一朵云吧 ~</text>
       <view class="empty-state-box__btn" bindtap="goCollect">去收集</view>
@@ -32,25 +44,27 @@
 
     <!-- 加载失败（无数据） -->
     <view wx:elif="{{items.length === 0 && loadFailed}}" class="empty-state-box">
-      <text class="empty-state-box__icon">☁️</text>
+      <image class="collection-empty-icon" src="/assets/icons/collection/mood-3.png" mode="aspectFit" />
       <text class="empty-state-box__title">加载失败了</text>
       <text class="empty-state-box__sub">网络走丢了，检查一下~</text>
       <view class="empty-state-box__btn" bindtap="retryLoad">点击重试</view>
     </view>
 
-    <!-- 瀑布流列表 -->
-    <view wx:else class="waterfall">
+    <!-- 双列收藏网格 -->
+    <view wx:else class="collection-grid">
       <view
         wx:for="{{items}}"
         wx:key="id"
-        class="waterfall-item"
+        class="collection-grid__item"
       >
         <cloud-card
           layout="small"
+          collection="{{true}}"
           cloudId="{{item.id}}"
           imageUrl="{{item.image_url}}"
           date="{{item.collect_date}}"
-          mood="{{item.moodEmoji}}"
+          moodIcon="{{item.moodIcon}}"
+          moodLabel="{{item.moodLabel}}"
           city="{{item.location_city}}"
           note="{{item.note}}"
           isPublic="{{item.is_public}}"
@@ -63,13 +77,16 @@
     <!-- 底部加载状态 -->
     <view wx:if="{{items.length > 0}}" class="load-more">
       <block wx:if="{{loadingMore}}">
-        <text>☁️ 加载中</text>
+        <text>正在加载</text>
         <view class="load-more-dots">
           <text /><text /><text />
         </view>
       </block>
       <text wx:elif="{{loadFailed}}" class="load-more-retry" bindtap="retryLoad">加载失败，点击重试</text>
-      <text wx:elif="{{noMore}}">— 已加载全部 ☁️ —</text>
+      <view wx:elif="{{noMore}}" class="collection-end">
+        <image class="collection-icon" src="/assets/icons/collection/mood-3.png" mode="aspectFit" />
+        <text>已浏览全部收藏</text>
+      </view>
     </view>
   </view>
 </view>
@@ -89,14 +106,25 @@
     />
     <view class="detail-info">
       <text class="detail-date">{{detailCloud.displayDate || detailCloud.collect_date}}</text>
-      <text wx:if="{{detailCloud.location_city}}">📍 {{detailCloud.location_city}}</text>
-      <text wx:if="{{detailCloud.mood}}">{{detailCloud.moodEmoji}} {{detailCloud.moodLabel}}</text>
+      <view wx:if="{{detailCloud.location_city || detailCloud.moodIcon}}" class="detail-tags">
+        <view wx:if="{{detailCloud.location_city}}" class="detail-tag">
+          <image class="collection-icon" src="/assets/icons/collection/pin.png" mode="aspectFit" />
+          <text>{{detailCloud.location_city}}</text>
+        </view>
+        <view wx:if="{{detailCloud.moodIcon}}" class="detail-tag">
+          <image class="collection-icon" src="/assets/icons/collection/mood-{{detailCloud.moodIcon}}.png" mode="aspectFit" />
+          <text>{{detailCloud.moodLabel}}</text>
+        </view>
+      </view>
       <text wx:if="{{detailCloud.note}}">{{detailCloud.note}}</text>
       <view class="detail-visibility" wx:if="{{socialEnabled}}" bindtap="toggleDetailVisibility">
         <text>{{detailCloud.visibilityLabel}}</text>
         <text class="detail-visibility-action">{{visibilityLoading ? '处理中…' : (detailCloud.is_public ? '设为私密' : '共享到广场')}}</text>
       </view>
-      <view wx:if="{{shareCardEnabled}}" class="detail-share-link" catchtap="goShareCard">✨ 制作分享卡片 →</view>
+      <view wx:if="{{shareCardEnabled}}" class="detail-share-link" catchtap="goShareCard">
+        <image class="collection-icon" src="/assets/icons/collection/share.png" mode="aspectFit" />
+        <text>制作分享卡片</text>
+      </view>
     </view>
   </view>
 </view>

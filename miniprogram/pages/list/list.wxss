@@ -1,19 +1,63 @@
 @import "../../styles/gallery.wxss";
 
-.nav-bar { flex-wrap: wrap; gap: 20rpx; }
-.nav-action {
-  padding: 14rpx 28rpx;
-  border-radius: 999rpx;
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-size: 26rpx;
-  font-weight: 600;
+.page-list {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f1edfc 0, #f7f6fd 510rpx, #f7f7fc 100%);
 }
-.nav-action.disabled { opacity: .5; }
+.page-list .page-column { width: calc(100% - 64rpx); }
+.page-list .nav-title { font-size: 44rpx; letter-spacing: 1rpx; }
+.collection-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 98rpx;
+  margin-top: 20rpx;
+  padding: 9rpx 10rpx 9rpx 24rpx;
+  border: 1rpx solid var(--border-light);
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, .92);
+}
+.collection-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6rpx 12rpx; min-width: 0; }
+.collection-heading__title { color: var(--text-primary); font-size: 28rpx; font-weight: 700; white-space: nowrap; }
+.collection-count { padding: 2rpx 12rpx; border-radius: 999rpx; background: #f1eefb; color: var(--primary-dark); font-size: 22rpx; white-space: nowrap; }
+.collection-share {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7rpx;
+  width: 190rpx;
+  min-height: 76rpx;
+  margin: 0;
+  padding: 0 18rpx;
+  border-radius: 22rpx;
+  background: #eeebfc;
+  color: var(--primary-dark);
+  font-size: 23rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.collection-share--disabled { opacity: .55; }
+.collection-share--pressed { background: var(--primary-light); }
+.collection-icon { display: block; width: 32rpx; height: 32rpx; flex: none; }
+.collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20rpx; }
+.collection-grid__item { min-width: 0; }
+.collection-skeleton { border-radius: 28rpx; }
+.collection-skeleton__image { height: auto; aspect-ratio: 1.15; }
+.collection-skeleton__caption { height: 105rpx; padding: 14rpx 16rpx; }
+.collection-skeleton__caption .skeleton-card__line { height: 18rpx; margin: 6rpx 0 16rpx; }
+.collection-empty-icon { display: block; width: 98rpx; height: 98rpx; padding: 18rpx; margin-bottom: 22rpx; border-radius: 32rpx; background: #eeebfc; }
+.collection-end { display: inline-flex; align-items: center; gap: 8rpx; font-size: 22rpx; }
+.collection-end .collection-icon { width: 28rpx; height: 28rpx; }
+.collection-end::before, .collection-end::after { content: ''; width: 28rpx; height: 1rpx; background: #d8d4e8; }
 
-.detail-visibility { display: flex; justify-content: space-between; padding: 16rpx; border-radius: 18rpx; background: var(--bg-muted); }
+.detail-visibility { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8rpx 16rpx; padding: 16rpx; border-radius: 18rpx; background: var(--bg-muted); }
 .detail-visibility-action { color: var(--primary); font-size: 26rpx; }
-.detail-share-link { margin: 12rpx 0 6rpx; padding: 18rpx; border-radius: 999rpx; background: var(--primary-light); color: var(--primary-dark); font-size: 28rpx; text-align: center; }
+.detail-share-link { display: flex; align-items: center; justify-content: center; gap: 10rpx; margin: 12rpx 0 6rpx; padding: 18rpx; border-radius: 999rpx; background: #eeebfc; color: var(--primary-dark); font-size: 28rpx; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.detail-tag { display: inline-flex; align-items: center; gap: 8rpx; min-width: 0; max-width: 100%; padding: 8rpx 14rpx; border-radius: 20rpx; background: var(--bg-muted); }
+.detail-tag text { min-width: 0; overflow-wrap: anywhere; }
 .detail-close { position: absolute; top: 24rpx; right: 24rpx; z-index: 3; width: 56rpx; height: 56rpx; border-radius: 50%; background: rgba(255,255,255,.92); }
 .detail-close__x { position: relative; width: 100%; height: 100%; }
 .detail-close__x::before, .detail-close__x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22rpx; height: 3rpx; border-radius: 3rpx; background: var(--primary-dark); }
