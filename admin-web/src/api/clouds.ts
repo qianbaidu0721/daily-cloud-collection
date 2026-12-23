@@ -15,6 +15,12 @@ export function auditStatusLabel(status: AuditStatus): string {
   return AUDIT_STATUS_LABELS[status] ?? '状态未知'
 }
 
+export function auditStatusType(status: AuditStatus): 'success' | 'warning' | 'danger' | 'info' {
+  if (status === 'pass') return 'success'
+  if (status === 'risky') return 'danger'
+  return status === 'pending' || status === 'review' ? 'warning' : 'info'
+}
+
 export interface CloudSummary {
   id: number
   user_id: number
@@ -49,6 +55,8 @@ export interface CloudDetail {
   location_lat: string | null
   location_lng: string | null
   note: string | null
+  public_caption?: string | null
+  public_mood?: number | null
   cloud_type: string | null
   collect_date: string
   is_public: boolean

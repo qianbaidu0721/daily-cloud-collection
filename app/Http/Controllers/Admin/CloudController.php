@@ -165,6 +165,8 @@ class CloudController extends Controller
             'location_lat' => $cloud->location_lat,
             'location_lng' => $cloud->location_lng,
             'note' => $cloud->note,
+            'public_caption' => $cloud->public_caption,
+            'public_mood' => $cloud->public_mood,
             'cloud_type' => $cloud->cloud_type,
             'collect_date' => $cloud->collect_date->format('Y-m-d'),
             'is_public' => (bool) $cloud->is_public,

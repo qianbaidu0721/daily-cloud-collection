@@ -59,8 +59,9 @@ async function handleSubmit() {
     <div class="login-card">
       <div class="login-header">
         <div class="login-icon">☁</div>
-        <h1>每日云彩收集</h1>
-        <p>管理后台</p>
+        <p class="login-eyebrow">CLOUD COLLECTION</p>
+        <h1>云屿集</h1>
+        <p>管理工作台</p>
       </div>
 
       <el-form
@@ -89,7 +90,7 @@ async function handleSubmit() {
         </el-form-item>
       </el-form>
 
-      <p class="login-tip">默认账号见 .env 中 ADMIN_EMAIL / ADMIN_PASSWORD</p>
+      <p class="login-tip">使用管理员账号登录，继续管理云朵与用户内容</p>
     </div>
   </div>
 </template>
@@ -100,39 +101,53 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(223, 219, 255, .8), transparent 35%),
+    radial-gradient(ellipse at 90% 86%, rgba(255, 238, 218, .72), transparent 32%),
+    #f7f7fc;
   padding: 24px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   background: #fff;
-  border-radius: 12px;
-  padding: 40px 36px 28px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  border: 1px solid #eeedf5;
+  border-radius: 22px;
+  padding: 42px 38px 30px;
+  box-shadow: 0 20px 60px rgba(65, 58, 119, .09);
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 30px;
 }
 
 .login-icon {
-  font-size: 48px;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  border: 1px solid #e9e5fb;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #f3f0ff, #faf8ff);
+  color: #756bc3;
+  font-size: 35px;
   line-height: 1;
-  margin-bottom: 12px;
 }
+
+.login-eyebrow { margin: 0 0 7px !important; color: #8e88bf !important; font-size: 9px !important; font-weight: 750; letter-spacing: 2px; }
 
 .login-header h1 {
   margin: 0 0 8px;
   font-size: 22px;
-  color: #303133;
+  color: #39374f;
 }
 
 .login-header p {
   margin: 0;
-  color: #909399;
+  color: #89879c;
   font-size: 14px;
 }
 
@@ -141,9 +156,15 @@ async function handleSubmit() {
 }
 
 .login-tip {
-  margin: 16px 0 0;
+  margin: 13px 0 0;
   text-align: center;
-  font-size: 12px;
-  color: #c0c4cc;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9290a3;
+}
+
+@media (max-width: 480px) {
+  .login-page { padding: 18px; }
+  .login-card { padding: 34px 24px 25px; border-radius: 19px; }
 }
 </style>

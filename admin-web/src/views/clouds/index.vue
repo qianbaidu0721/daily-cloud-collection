@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { reactive, ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Refresh, Search } from '@element-plus/icons-vue'
+import PageHeading from '@/components/PageHeading.vue'
 import {
   fetchClouds,
   AUDIT_STATUS_LABELS,
   auditStatusLabel,
+  auditStatusType,
   MOOD_OPTIONS,
   moodLabel,
   type CloudSummary,
@@ -13,13 +16,36 @@ import {
 import { fetchCloudTypes, type CloudTypeItem } from '@/api/cloud-types'
 
 const router = useRouter()
+const route = useRoute()
 const loading = ref(false)
 const loadFailed = ref(false)
 let requestId = 0
 const list = ref<CloudSummary[]>([])
 const cloudTypes = ref<CloudTypeItem[]>([])
 
-const query = reactive({
+function initialQuery() {
+  const { keyword, visibility, audit, mood, type, date, page } = route.query
+  const moodValue = Number(mood)
+  const pageValue = Number(page)
+  return {
+    keyword: typeof keyword === 'string' ? keyword : '',
+    is_public: (visibility === 'public' ? true : visibility === 'private' ? false : '') as boolean | '',
+    sec_check_status: (typeof audit === 'string' && Object.hasOwn(AUDIT_STATUS_LABELS, audit) ? audit : '') as NonNullable<CloudListQuery['sec_check_status']> | '',
+    mood: (MOOD_OPTIONS.some((item) => item.value === moodValue) ? moodValue : '') as number | '',
+    cloud_type: typeof type === 'string' ? type : '',
+    collect_date: typeof date === 'string' ? date : '',
+    page: Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1,
+    per_page: 15,
+  }
+}
+const query = reactive(initialQuery())
+const total = ref(0)
+const activeFilters = computed(() => {
+  const { keyword, is_public, sec_check_status, mood, cloud_type, collect_date } = initialQuery()
+  return [keyword, is_public !== '', sec_check_status, mood, cloud_type, collect_date].filter(Boolean).length
+})
+/* Default filters for an unfiltered view. */
+const defaults = {
   keyword: '',
   is_public: '' as boolean | '',
   sec_check_status: '' as NonNullable<CloudListQuery['sec_check_status']> | '',
@@ -28,11 +54,7 @@ const query = reactive({
   collect_date: '',
   page: 1,
   per_page: 15,
-})
-
-const pagination = reactive({
-  total: 0,
-})
+}
 
 async function loadCloudTypes() {
   try {
@@ -48,94 +70,103 @@ async function loadData() {
   loading.value = true
   loadFailed.value = false
   try {
+    const applied = initialQuery()
     const data = await fetchClouds({
-      keyword: query.keyword || undefined,
-      is_public: query.is_public === '' ? undefined : query.is_public,
-      sec_check_status: query.sec_check_status || undefined,
-      mood: query.mood === '' ? undefined : query.mood,
-      cloud_type: query.cloud_type || undefined,
-      collect_date: query.collect_date || undefined,
-      page: query.page,
-      per_page: query.per_page,
+      keyword: applied.keyword || undefined,
+      is_public: applied.is_public === '' ? undefined : applied.is_public,
+      sec_check_status: applied.sec_check_status || undefined,
+      mood: applied.mood === '' ? undefined : applied.mood,
+      cloud_type: applied.cloud_type || undefined,
+      collect_date: applied.collect_date || undefined,
+      page: applied.page,
+      per_page: applied.per_page,
     })
     if (currentRequest !== requestId) return
     list.value = data.list
-    pagination.total = data.pagination.total
+    total.value = data.pagination.total
   } catch {
     if (currentRequest !== requestId) return
     list.value = []
-    pagination.total = 0
+    total.value = 0
     loadFailed.value = true
   } finally {
     if (currentRequest === requestId) loading.value = false
   }
 }
 
+function applyFilters(page: number, filters = query) {
+  const requested = {
+    keyword: filters.keyword.trim() || undefined,
+    visibility: filters.is_public === true ? 'public' : filters.is_public === false ? 'private' : undefined,
+    audit: filters.sec_check_status || undefined,
+    mood: filters.mood ? String(filters.mood) : undefined,
+    type: filters.cloud_type || undefined,
+    date: filters.collect_date || undefined,
+    page: page > 1 ? String(page) : undefined,
+  }
+  if (router.resolve({ name: 'Clouds', query: requested }).fullPath === route.fullPath) void loadData()
+  else void router.replace({ name: 'Clouds', query: requested })
+}
+
 function handleSearch() {
-  query.page = 1
-  loadData()
+  applyFilters(1)
 }
 
 function handleReset() {
-  query.keyword = ''
-  query.is_public = ''
-  query.sec_check_status = ''
-  query.mood = ''
-  query.cloud_type = ''
-  query.collect_date = ''
-  query.page = 1
-  loadData()
-}
-
-function handlePageChange(page: number) {
-  query.page = page
-  loadData()
+  Object.assign(query, defaults)
+  applyFilters(1)
 }
 
 function goDetail(row: CloudSummary) {
-  router.push({ name: 'CloudDetail', params: { id: row.id } })
+  router.push({ name: 'CloudDetail', params: { id: row.id }, query: { from: route.fullPath } })
 }
 
 function goUser(row: CloudSummary) {
   router.push({ name: 'UserDetail', params: { id: row.user_id } })
 }
 
-onMounted(() => {
-  void loadCloudTypes()
+void loadCloudTypes()
+watch(() => route.query, () => {
+  if (route.name !== 'Clouds') return
+  Object.assign(query, initialQuery())
   void loadData()
-})
+}, { immediate: true })
 </script>
 
 <template>
+  <div class="admin-page">
+  <PageHeading title="云朵管理" description="查找收集记录，查看公开设置与图片审核状态。">
+    <el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button>
+  </PageHeading>
   <el-card shadow="never">
     <template #header>
-      <div class="card-header">
-        <span>云朵列表</span>
+      <div class="panel-title">
+        <div><h2>云朵列表</h2><p>{{ activeFilters ? `已应用 ${activeFilters} 项筛选` : '查看全部收集记录' }}</p></div>
+        <el-tag v-if="!loadFailed" type="info" effect="plain">共 {{ total }} 条</el-tag>
       </div>
     </template>
 
-    <el-form :inline="true" class="filter-form" @submit.prevent="handleSearch">
+    <el-form label-position="top" class="filter-grid" @submit.prevent="handleSearch">
       <el-form-item label="关键词">
         <el-input
           v-model="query.keyword"
           placeholder="城市 / 备注 / 昵称"
           clearable
-          style="width: 180px"
         />
       </el-form-item>
       <el-form-item label="公开设置">
-        <el-select v-model="query.is_public" placeholder="全部" clearable style="width: 100px">
-          <el-option label="是" :value="true" />
-          <el-option label="否" :value="false" />
+        <el-select v-model="query.is_public" placeholder="全部" clearable :value-on-clear="''">
+          <el-option label="公开" :value="true" />
+          <el-option label="私密" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item label="图片审核">
-        <el-select v-model="query.sec_check_status" placeholder="全部" clearable style="width: 110px">
+        <el-select v-model="query.sec_check_status" placeholder="全部" clearable :value-on-clear="''">
           <el-option v-for="(label, status) in AUDIT_STATUS_LABELS" :key="status" :label="label" :value="status" />
         </el-select>
       </el-form-item>
       <el-form-item label="心情">
-        <el-select v-model="query.mood" placeholder="全部" clearable style="width: 110px">
+        <el-select v-model="query.mood" placeholder="全部" clearable :value-on-clear="''">
           <el-option
             v-for="item in MOOD_OPTIONS"
             :key="item.value"
@@ -145,7 +176,7 @@ onMounted(() => {
         </el-select>
       </el-form-item>
       <el-form-item label="云类型">
-        <el-select v-model="query.cloud_type" placeholder="全部" clearable style="width: 120px">
+        <el-select v-model="query.cloud_type" placeholder="全部" clearable :value-on-clear="''">
           <el-option
             v-for="item in cloudTypes"
             :key="item.code"
@@ -161,16 +192,15 @@ onMounted(() => {
           placeholder="选择日期"
           value-format="YYYY-MM-DD"
           clearable
-          style="width: 150px"
         />
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleSearch">搜索</el-button>
-        <el-button @click="handleReset">重置</el-button>
-      </el-form-item>
+      <div class="filter-actions">
+        <el-button type="primary" :icon="Search" native-type="submit">搜索</el-button>
+        <el-button native-type="button" @click="handleReset">重置</el-button>
+      </div>
     </el-form>
 
-    <el-table v-loading="loading" :data="list" stripe empty-text="没有符合条件的云朵">
+    <el-table v-loading="loading" :data="list" row-key="id" class="record-table" empty-text="没有符合条件的云朵">
       <template v-if="loadFailed" #empty>
         <span>列表加载失败</span>
         <el-button type="primary" link @click="loadData">重新加载</el-button>
@@ -182,7 +212,7 @@ onMounted(() => {
             :src="row.image_url"
             :preview-src-list="[row.image_url]"
             fit="cover"
-            class="thumb"
+            class="record-image"
             preview-teleported
           />
         </template>
@@ -209,13 +239,13 @@ onMounted(() => {
       <el-table-column label="公开设置" width="100">
         <template #default="{ row }">
           <el-tag :type="row.is_public ? 'success' : 'info'" size="small">
-            {{ row.is_public ? '是' : '否' }}
+            {{ row.is_public ? '公开' : '私密' }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="图片审核" width="100">
         <template #default="{ row }">
-          {{ auditStatusLabel(row.sec_check_status) }}
+          <el-tag :type="auditStatusType(row.sec_check_status)" effect="light" size="small">{{ auditStatusLabel(row.sec_check_status) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right">
@@ -225,36 +255,17 @@ onMounted(() => {
       </el-table-column>
     </el-table>
 
-    <div class="pagination-wrap">
+    <div v-if="!loadFailed && total > 0" class="pagination-wrap">
+      <span>共 {{ total }} 条记录</span>
       <el-pagination
-        v-model:current-page="query.page"
+        :current-page="query.page"
         :page-size="query.per_page"
-        :total="pagination.total"
-        layout="total, prev, pager, next"
-        @current-change="handlePageChange"
+        :total="total"
+        :pager-count="5"
+        layout="prev, pager, next"
+        @current-change="applyFilters($event, initialQuery())"
       />
     </div>
   </el-card>
+  </div>
 </template>
-
-<style scoped>
-.card-header {
-  font-weight: 600;
-}
-
-.filter-form {
-  margin-bottom: 8px;
-}
-
-.thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 6px;
-}
-
-.pagination-wrap {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-</style>

@@ -2,7 +2,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Refresh } from '@element-plus/icons-vue'
+import PageHeading from '@/components/PageHeading.vue'
 import {
   fetchCloudTypes,
   createCloudType,
@@ -13,7 +14,9 @@ import {
 } from '@/api/cloud-types'
 
 const loading = ref(false)
+const loadFailed = ref(false)
 const saving = ref(false)
+const workingId = ref<number | null>(null)
 const list = ref<CloudTypeItem[]>([])
 const dialogVisible = ref(false)
 const isEdit = ref(false)
@@ -36,9 +39,12 @@ const rules: FormRules = {
 
 async function loadData() {
   loading.value = true
+  loadFailed.value = false
   try {
     const data = await fetchCloudTypes()
     list.value = data.list
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -73,6 +79,7 @@ function openEdit(row: CloudTypeItem) {
 }
 
 async function handleSubmit() {
+  if (saving.value) return
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) {
     return
@@ -99,42 +106,65 @@ async function handleSubmit() {
 
     dialogVisible.value = false
     await loadData()
+  } catch {
+    // 请求拦截器会提示失败原因，保留表单以便重试。
   } finally {
     saving.value = false
   }
 }
 
 async function handleDelete(row: CloudTypeItem) {
-  await ElMessageBox.confirm(`确定删除云类型「${row.name}」吗？`, '警告', {
+  const confirmed = await ElMessageBox.confirm(`确定删除云类型「${row.name}」吗？`, '删除云类型', {
     type: 'warning',
     confirmButtonText: '删除',
     cancelButtonText: '取消',
-  })
+  }).catch(() => false)
+  if (!confirmed) return
 
-  await deleteCloudType(row.id)
-  ElMessage.success('删除成功')
-  await loadData()
+  await runRowAction(row.id, () => deleteCloudType(row.id), '删除成功')
 }
 
 async function toggleActive(row: CloudTypeItem) {
-  await updateCloudType(row.id, { is_active: !row.is_active })
-  ElMessage.success(row.is_active ? '已禁用' : '已启用')
-  await loadData()
+  await runRowAction(row.id, () => updateCloudType(row.id, { is_active: !row.is_active }), row.is_active ? '已禁用' : '已启用')
+}
+
+async function runRowAction(id: number, action: () => Promise<unknown>, message: string) {
+  if (workingId.value !== null) return
+  workingId.value = id
+  try {
+    await action()
+    ElMessage.success(message)
+    await loadData()
+  } catch {
+    // 请求拦截器会提示失败原因。
+  } finally {
+    workingId.value = null
+  }
 }
 
 onMounted(loadData)
 </script>
 
 <template>
+  <div class="admin-page">
+  <PageHeading title="云类型管理" description="维护小程序可选的云型、显示名称和排序。">
+    <el-button :icon="Refresh" :loading="loading" @click="loadData">刷新</el-button>
+    <el-button type="primary" :icon="Plus" @click="openCreate">新增云类型</el-button>
+  </PageHeading>
   <el-card shadow="never">
     <template #header>
-      <div class="card-header">
-        <span>云类型管理</span>
-        <el-button type="primary" :icon="Plus" @click="openCreate">新增</el-button>
+      <div class="panel-title">
+        <div><h2>云型目录</h2><p>停用后，用户无法在新记录中选择该云型。</p></div>
+        <el-tag v-if="!loadFailed" type="info" effect="plain">共 {{ list.length }} 类</el-tag>
       </div>
     </template>
 
-    <el-table v-loading="loading" :data="list" stripe>
+    <el-alert v-if="loadFailed && list.length" title="刷新失败，以下为上次加载的数据" type="warning" :closable="false" show-icon />
+    <el-table v-loading="loading" :data="list" class="record-table" row-key="id" empty-text="还没有云类型">
+      <template v-if="loadFailed" #empty>
+        <span>云型目录加载失败</span>
+        <el-button type="primary" link @click="loadData">重新加载</el-button>
+      </template>
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="name" label="名称" min-width="100" />
       <el-table-column prop="code" label="编码" min-width="100" />
@@ -152,10 +182,10 @@ onMounted(loadData)
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="openEdit(row)">编辑</el-button>
-          <el-button type="primary" link @click="toggleActive(row)">
+          <el-button type="primary" link :disabled="workingId !== null" @click="toggleActive(row)">
             {{ row.is_active ? '禁用' : '启用' }}
           </el-button>
-          <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+          <el-button type="danger" link :disabled="workingId !== null" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -165,14 +195,17 @@ onMounted(loadData)
     v-model="dialogVisible"
     :title="isEdit ? '编辑云类型' : '新增云类型'"
     width="480px"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!saving"
+    :show-close="!saving"
     destroy-on-close
   >
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
+    <el-form ref="formRef" :model="form" :rules="rules" label-position="top" :disabled="saving" @submit.prevent="handleSubmit">
       <el-form-item label="名称" prop="name">
-        <el-input v-model="form.name" placeholder="如：积云" />
+        <el-input v-model="form.name" placeholder="例如积云" />
       </el-form-item>
       <el-form-item label="编码" prop="code">
-        <el-input v-model="form.code" placeholder="如：cumulus" :disabled="isEdit" />
+        <el-input v-model="form.code" placeholder="例如 cumulus" :disabled="isEdit" />
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description" type="textarea" :rows="2" />
@@ -189,16 +222,9 @@ onMounted(loadData)
     </el-form>
 
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
+      <el-button :disabled="saving" @click="dialogVisible = false">取消</el-button>
+      <el-button type="primary" :loading="saving" @click="handleSubmit">保存</el-button>
     </template>
   </el-dialog>
+  </div>
 </template>
-
-<style scoped>
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-</style>
