@@ -1,5 +1,7 @@
 {
   "navigationStyle": "custom",
   "backgroundColor": "#EEF0FB",
-  "usingComponents": {}
+  "usingComponents": {
+    "plaza-fields": "/components/plaza-fields/plaza-fields"
+  }
 }

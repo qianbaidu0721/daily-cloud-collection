@@ -4,6 +4,7 @@
   "backgroundTextStyle": "dark",
   "backgroundColor": "#EEF0FB",
   "usingComponents": {
-    "cloud-card": "/components/cloud-card/cloud-card"
+    "cloud-card": "/components/cloud-card/cloud-card",
+    "plaza-fields": "/components/plaza-fields/plaza-fields"
   }
 }

@@ -2,8 +2,5 @@
   "navigationStyle": "custom",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "backgroundColor": "#EEF0FB",
-  "usingComponents": {
-    "cloud-card": "/components/cloud-card/cloud-card"
-  }
+  "backgroundColor": "#F1EDFC"
 }

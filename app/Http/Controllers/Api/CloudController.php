@@ -28,6 +28,8 @@ class CloudController extends Controller
 {
     use ApiResponse;
 
+    private const MOOD_LABELS = [1 => 'emo', 2 => '一般', 3 => '平静', 4 => '开心', 5 => '超开心'];
+
     public function __construct(
         private readonly LocationService $locationService,
         private readonly CloudCardService $cloudCardService,
@@ -84,6 +86,13 @@ class CloudController extends Controller
             }
         }
 
+        $makePublic = config('features.social_enabled', true) && $request->boolean('is_public');
+        $caption = $makePublic ? $this->normalizePublicCaption($request->input('public_caption')) : null;
+        if ($caption !== null && ($failure = $this->checkPublicCaption($caption, $user))) {
+            return $failure;
+        }
+        $publicMood = $makePublic && $request->filled('public_mood') ? $request->integer('public_mood') : null;
+
         $this->ensurePublicStorageReady();
 
         /** @var UploadedFile $image */
@@ -116,7 +125,7 @@ class CloudController extends Controller
         try {
             $locationCity = $this->resolveLocationCity($request);
 
-            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note): Cloud {
+            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note, $makePublic, $caption, $publicMood): Cloud {
                 $payload = [
                     'user_id' => $user->id,
                     'image_path' => $relativePath,
@@ -128,10 +137,15 @@ class CloudController extends Controller
                     'note' => $note !== '' ? $note : null,
                     'cloud_type' => $request->input('cloud_type'),
                     'collect_date' => $collectDate,
-                    'is_public' => config('features.social_enabled', true)
-                        ? $request->boolean('is_public')
-                        : false,
+                    'is_public' => $makePublic,
                 ];
+
+                if ($caption !== null) {
+                    $payload['public_caption'] = $caption;
+                }
+                if ($publicMood !== null) {
+                    $payload['public_mood'] = $publicMood;
+                }
 
                 if (Schema::hasColumn('clouds', 'cloud_type_source')) {
                     $payload['cloud_type_source'] = $request->input('cloud_type_source');
@@ -349,8 +363,17 @@ class CloudController extends Controller
      */
     public function publicPlaza(Request $request): JsonResponse
     {
+        $validated = $request->validate(['mood' => ['sometimes', 'integer', 'between:1,5']]);
+
         try {
-            $paginator = $this->plazaQuery()
+            $query = $this->plazaQuery();
+            if (isset($validated['mood'])) {
+                $mood = (int) $validated['mood'];
+                $query->where(fn (Builder $query) => $query->where('public_mood', $mood)
+                    ->orWhere(fn (Builder $query) => $query->whereNull('public_mood')->where('mood', $mood)));
+            }
+
+            $paginator = $query
                 ->orderByDesc('collect_date')
                 ->orderByDesc('id')
                 ->paginate(15);
@@ -420,6 +443,11 @@ class CloudController extends Controller
 
         $validated = $request->validate([
             'is_public' => ['required', 'boolean'],
+            'public_caption' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'public_mood' => ['sometimes', 'nullable', 'integer', 'between:1,5'],
+        ], [
+            'public_caption.max' => '广场简介不能超过 160 字',
+            'public_mood.between' => '请选择有效的广场心情',
         ]);
 
         $cloud = Cloud::where('user_id', $user->id)->where('id', $id)->first();
@@ -438,11 +466,25 @@ class CloudController extends Controller
             return $this->error('内容未通过安全审核，无法共享到广场', 4005);
         }
 
-        $cloud->update(['is_public' => $makePublic]);
+        $changes = ['is_public' => $makePublic];
+        if ($makePublic && array_key_exists('public_caption', $validated)) {
+            $caption = $this->normalizePublicCaption($validated['public_caption']);
+            if ($caption !== null && $caption !== $cloud->public_caption && ($failure = $this->checkPublicCaption($caption, $user))) {
+                return $failure;
+            }
+            $changes['public_caption'] = $caption;
+        }
+        if ($makePublic && array_key_exists('public_mood', $validated)) {
+            $changes['public_mood'] = $validated['public_mood'];
+        }
+
+        $cloud->update($changes);
 
         return $this->success(
             $this->formatCloud($cloud->fresh()),
-            $cloud->is_public ? '已共享到广场' : '已设为仅自己可见'
+            $cloud->is_public
+                ? ($cloud->sec_check_status === 'pending' ? '已提交，照片审核通过后将在广场显示' : '广场分享已保存')
+                : '已设为仅自己可见'
         );
     }
 
@@ -486,6 +528,26 @@ class CloudController extends Controller
         return $query;
     }
 
+    private function normalizePublicCaption(?string $caption): ?string
+    {
+        $value = trim($caption ?? '');
+
+        return $value === '' ? null : $value;
+    }
+
+    private function checkPublicCaption(string $caption, User $user): ?JsonResponse
+    {
+        $check = $this->contentSecurityService->checkText($caption, (string) $user->openid, 4);
+        if ($check['ok'] && $check['suggest'] === 'pass') {
+            return null;
+        }
+
+        return match ($check['suggest']) {
+            'review', 'risky' => $this->error('广场简介未通过内容审核，请修改后重试', 4004),
+            default => $this->error('暂时无法审核广场简介，请稍后重试，也可以先不填写', 50301, 503),
+        };
+    }
+
     private function hasSecCheckColumn(): bool
     {
         static $ready = null;
@@ -518,6 +580,8 @@ class CloudController extends Controller
             'location_lat' => $cloud->location_lat,
             'location_lng' => $cloud->location_lng,
             'note' => $cloud->note,
+            'public_caption' => $cloud->public_caption,
+            'public_mood' => $cloud->public_mood,
             'cloud_type' => $cloud->cloud_type,
             'cloud_type_source' => $cloud->cloud_type_source,
             'cloud_type_confidence' => $cloud->cloud_type_confidence !== null
@@ -541,12 +605,14 @@ class CloudController extends Controller
     private function formatPublicCloud(Cloud $cloud): array
     {
         $collectDate = $cloud->collect_date;
+        $mood = $cloud->public_mood ?? $cloud->mood;
 
         return [
             'id' => $cloud->id,
             'image_url' => Storage::disk('public')->url($cloud->image_path),
-            'mood' => $cloud->mood,
-            'mood_label' => $cloud->mood_label,
+            'mood' => $mood,
+            'mood_label' => self::MOOD_LABELS[$mood] ?? null,
+            'public_caption' => $cloud->public_caption,
             'location_city' => $cloud->location_city,
             'cloud_type' => $cloud->cloud_type,
             'collect_date' => $collectDate

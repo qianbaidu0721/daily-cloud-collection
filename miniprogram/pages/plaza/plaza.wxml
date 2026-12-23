@@ -1,87 +1,92 @@
 <view wx:if="{{plazaEnabled}}" class="page-plaza">
-  <view class="page-header page-column" style="padding-top: {{statusBarHeight}}px">
+  <view class="page-column plaza-heading" style="padding-top: {{statusBarHeight}}px">
     <view class="nav-bar" style="min-height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
       <text class="nav-title">云朵广场</text>
+      <view wx:if="{{canShare}}" class="share-action" aria-role="button" bindtap="chooseCloud" hover-class="pressed">
+        <image class="icon" src="/assets/icons/collection/share.png" mode="aspectFit" />
+        <text>分享云朵</text>
+      </view>
     </view>
-    <text class="nav-subtitle">云友们的共享收藏，备注始终私密</text>
+    <view class="mood-filters" aria-role="radiogroup" aria-label="按心情筛选">
+      <view wx:for="{{filters}}" wx:key="value" class="filter {{selectedMood === item.value ? 'filter--active' : ''}}" data-mood="{{item.value}}" aria-role="radio" aria-checked="{{selectedMood === item.value}}" bindtap="selectMood">
+        <image class="filter-icon" src="/assets/icons/collection/{{item.value ? 'mood-' + item.value : 'globe'}}.png" mode="aspectFit" />
+        <text>{{item.label}}</text>
+      </view>
+    </view>
   </view>
-
-  <view class="gallery-body page-column tab-content">
-    <!-- 骨架屏 -->
-    <view wx:if="{{showSkeleton}}" class="skeleton-grid">
-      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton-grid__item">
-        <view class="skeleton-card">
-          <view class="skeleton-card__image" />
-          <view class="skeleton-card__line" />
+  <view class="page-column tab-content">
+    <view class="feed-title">
+      <text>云友动态</text>
+      <text wx:if="{{total}}" class="feed-total">共 {{total}} 朵</text>
+    </view>
+    <view wx:if="{{showSkeleton}}" class="plaza-grid">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="post skeleton-card {{index === 0 ? 'post--wide' : ''}}">
+        <view class="post-image skeleton-card__image" />
+        <view class="skeleton-card__line" />
+        <view class="skeleton-card__line skeleton-card__line--short" />
+      </view>
+    </view>
+    <view wx:elif="{{!items.length && !loading}}" class="empty-state-box">
+      <image class="empty-icon" src="/assets/icons/collection/mood-3.png" mode="aspectFit" />
+      <text class="empty-state-box__title">{{loadFailed ? '广场暂时加载失败' : (selectedMood ? '还没有这种心情的云朵' : '还没有云友分享')}}</text>
+      <view wx:if="{{loadFailed}}" class="empty-state-box__btn" bindtap="retryLoad">重新加载</view>
+      <view wx:elif="{{selectedMood}}" class="empty-state-box__btn" data-mood="0" bindtap="selectMood">看看全部</view>
+      <view wx:elif="{{canShare}}" class="empty-state-box__btn" bindtap="chooseCloud">从收藏中分享</view>
+    </view>
+    <view wx:else class="plaza-grid">
+      <view wx:for="{{items}}" wx:key="id" class="post {{index === 0 ? 'post--wide' : ''}}" data-id="{{item.id}}" bindtap="onCardTap" hover-class="pressed">
+        <view class="post-image">
+          <view wx:if="{{item.imageFailed}}" class="retry-image" data-index="{{index}}" catchtap="retryImage">图片加载失败，点此重试</view>
+          <image wx:else class="photo" src="{{item.image_url}}" mode="aspectFill" lazy-load data-index="{{index}}" binderror="imageFailed" />
+          <view class="mood-pill mood-pill--{{item.moodIcon}}">
+            <image class="icon" src="/assets/icons/collection/mood-{{item.moodIcon}}.png" mode="aspectFit" />
+            <text>{{item.moodLabel}}</text>
+          </view>
+        </view>
+        <view class="post-body">
+          <text wx:if="{{item.caption}}" class="post-caption">{{item.caption}}</text>
+          <view wx:if="{{item.location_city || item.cloud_type}}" class="post-tags">
+            <view wx:if="{{item.location_city}}" class="location">
+              <image class="icon" src="/assets/icons/collection/pin.png" mode="aspectFit" />
+              <text class="truncate">{{item.location_city}}</text>
+            </view>
+            <text wx:if="{{item.cloud_type}}" class="cloud-type truncate">{{item.cloud_type}}</text>
+          </view>
+          <view class="post-meta">
+            <text class="truncate">{{item.authorLabel}}</text>
+            <text class="post-date">{{item.displayDate}}</text>
+          </view>
         </view>
       </view>
     </view>
-
-    <!-- 空状态 -->
-    <view wx:elif="{{items.length === 0 && !loading && !loadFailed}}" class="empty-state-box">
-      <text class="empty-state-box__icon empty-state-box__icon--lg">🌍</text>
-      <text class="empty-state-box__title">广场还没有云朵</text>
-      <text class="empty-state-box__sub">去收集并共享第一朵云吧 ~</text>
-      <view class="empty-state-box__btn" bindtap="goCollect">去收集</view>
-    </view>
-
-    <!-- 加载失败 -->
-    <view wx:elif="{{items.length === 0 && loadFailed}}" class="empty-state-box">
-      <text class="empty-state-box__icon">☁️</text>
-      <text class="empty-state-box__title">加载失败了</text>
-      <text class="empty-state-box__sub">网络走丢了，检查一下~</text>
-      <view class="empty-state-box__btn" bindtap="retryLoad">点击重试</view>
-    </view>
-
-    <!-- 瀑布流 -->
-    <view wx:else class="waterfall">
-      <view
-        wx:for="{{items}}"
-        wx:key="id"
-        class="waterfall-item"
-      >
-        <cloud-card
-          layout="small"
-          cloudId="{{item.id}}"
-          imageUrl="{{item.image_url}}"
-          date="{{item.collect_date}}"
-          mood="{{item.moodEmoji}}"
-          authorLabel="{{item.authorLabel}}"
-          bind:tap="onCardTap"
-        />
-      </view>
-    </view>
-
-    <!-- 底部加载 -->
-    <view wx:if="{{items.length > 0}}" class="load-more">
-      <block wx:if="{{loadingMore}}">
-        <text>☁️ 加载中</text>
-        <view class="load-more-dots">
-          <text /><text /><text />
-        </view>
-      </block>
+    <view wx:if="{{items.length}}" class="load-more">
+      <text wx:if="{{loadingMore}}">正在加载更多云朵…</text>
       <text wx:elif="{{loadFailed}}" class="load-more-retry" bindtap="retryLoad">加载失败，点击重试</text>
-      <text wx:elif="{{noMore}}">— 已浏览全部 ☁️ —</text>
+      <text wx:elif="{{noMore}}">已浏览全部动态</text>
     </view>
   </view>
 </view>
 
 <view wx:if="{{plazaEnabled && detailCloud}}" class="detail-mask" style="padding-top: {{navBarHeight}}px" bindtap="closeDetail">
   <view class="detail-panel" catchtap="noop">
-    <image
-      class="detail-image"
-      src="{{detailCloud.image_url}}"
-      mode="aspectFit"
-      bindtap="previewImage"
-      data-url="{{detailCloud.image_url}}"
-    />
+    <image class="detail-image" src="{{detailCloud.image_url}}" mode="aspectFit" bindtap="previewImage" data-url="{{detailCloud.image_url}}" />
     <view class="detail-info">
-      <text class="detail-date">{{detailCloud.displayDate || detailCloud.collect_date}}</text>
-      <text>{{detailCloud.authorLabel || '某位云友'}}</text>
-      <text wx:if="{{detailCloud.location_city}}">📍 {{detailCloud.location_city}}</text>
-      <text wx:if="{{detailCloud.mood}}">{{detailCloud.moodEmoji}} {{detailCloud.moodLabel}}</text>
-      <text wx:if="{{detailCloud.cloud_type}}">☁️ {{detailCloud.cloud_type}}</text>
+      <view class="detail-heading">
+        <view class="mood-pill mood-pill--{{detailCloud.moodIcon}}">
+          <image class="icon" src="/assets/icons/collection/mood-{{detailCloud.moodIcon}}.png" mode="aspectFit" />
+          <text>{{detailCloud.moodLabel}}</text>
+        </view>
+        <text>{{detailCloud.authorLabel}} · {{detailCloud.displayDate}}</text>
+      </view>
+      <text wx:if="{{detailCloud.caption}}" class="detail-caption" user-select>{{detailCloud.caption}}</text>
+      <view wx:if="{{detailCloud.location_city || detailCloud.cloud_type}}" class="detail-tags">
+        <view wx:if="{{detailCloud.location_city}}" class="location">
+          <image class="icon" src="/assets/icons/collection/pin.png" mode="aspectFit" />
+          <text>{{detailCloud.location_city}}</text>
+        </view>
+        <text wx:if="{{detailCloud.cloud_type}}" class="cloud-type">{{detailCloud.cloud_type}}</text>
+      </view>
+      <view class="detail-done" aria-role="button" bindtap="closeDetail">关闭</view>
     </view>
-    <button class="btn-primary" bindtap="closeDetail">关闭</button>
   </view>
 </view>

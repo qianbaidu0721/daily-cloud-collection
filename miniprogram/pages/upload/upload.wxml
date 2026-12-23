@@ -8,6 +8,8 @@
 
   <scroll-view
     class="page-scroll"
+    scroll-into-view="{{isPublic ? 'share-fields' : ''}}"
+    scroll-with-animation
     scroll-y
     enhanced
     show-scrollbar="{{false}}"
@@ -40,7 +42,7 @@
             bindtap="onMoodSelect"
           >
             <view class="mood-emoji {{form.mood === item.value ? 'active' : ''}}">
-              <text>{{item.emoji}}</text>
+              <image class="mood-icon" src="/assets/icons/collection/mood-{{item.value}}.png" mode="aspectFit" />
             </view>
             <text class="mood-label">{{item.label}}</text>
           </view>
@@ -116,11 +118,11 @@
 
       <!-- 备注 -->
       <view class="section">
-        <text class="section-label">一句话心情（选填）</text>
+        <text class="section-label">私人备注（选填）</text>
         <view class="note-wrap">
           <textarea
             class="note-input"
-            placeholder="记录此刻的心情..."
+            placeholder="写给自己，分享时也不会公开"
             maxlength="200"
             value="{{form.note}}"
             focus="{{noteFocus}}"
@@ -131,13 +133,16 @@
       </view>
 
       <!-- 共享到广场 -->
-      <view class="section" wx:if="{{socialEnabled}}">
+      <view id="share-fields" class="section" wx:if="{{socialEnabled}}">
         <view class="share-row">
           <view class="share-text">
             <text class="section-label share-label">共享到广场</text>
-            <text class="share-hint">审核通过后，广场会显示照片、心情和城市。备注仅自己可见。</text>
+            <text class="share-hint">匿名展示，可以另写简介和选择心情。</text>
           </view>
-          <switch checked="{{isPublic}}" color="#6C63C6" bindchange="onPublicToggle" />
+          <switch checked="{{isPublic}}" disabled="{{submitting}}" color="#6C63C6" bindchange="onPublicToggle" />
+        </view>
+        <view wx:if="{{isPublic}}" class="public-editor">
+          <plaza-fields caption="{{publicDraft.caption}}" mood="{{publicDraft.mood}}" disabled="{{submitting}}" bind:change="onPublicChange" />
         </view>
       </view>
     </view>
@@ -153,7 +158,7 @@
         catchtap="submitUpload"
       >
         <text wx:if="{{submitting}}">提交中...</text>
-        <text wx:else>提交收集</text>
+        <text wx:else>{{isPublic ? '收集并分享到广场' : '提交收集'}}</text>
       </view>
     </view>
   </view>

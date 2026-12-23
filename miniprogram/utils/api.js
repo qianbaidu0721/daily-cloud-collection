@@ -1,4 +1,4 @@
-const { get, post, patch, uploadCloud, uploadFile } = require('./request');
+const { get, post, uploadCloud, uploadFile } = require('./request');
 
 /**
  * 查询今日是否已收集
@@ -92,8 +92,8 @@ function resolveLocation(lat, lng) {
  * 广场：共享云朵列表
  * @param {number} page
  */
-function getPublicCloudList(page = 1) {
-  return get('/clouds/public', { page });
+function getPublicCloudList(page = 1, mood = 0) {
+  return get('/clouds/public', mood ? { page, mood } : { page });
 }
 
 /**
@@ -101,7 +101,7 @@ function getPublicCloudList(page = 1) {
  * @param {number} id
  */
 function getPublicCloudDetail(id) {
-  return get(`/clouds/public/${id}`);
+  return get(`/clouds/public/${id}`, {}, { silent: true });
 }
 
 /**
@@ -109,8 +109,13 @@ function getPublicCloudDetail(id) {
  * @param {number} id
  * @param {boolean} isPublic
  */
-function updateCloudVisibility(id, isPublic) {
-  return patch(`/clouds/${id}/visibility`, { is_public: isPublic }, { loading: true });
+function updateCloudVisibility(id, isPublic, publicFields) {
+  const data = { is_public: isPublic };
+  if (isPublic && publicFields) {
+    data.public_caption = publicFields.caption;
+    data.public_mood = publicFields.mood || null;
+  }
+  return post(`/clouds/${id}/visibility`, data, publicFields ? { silent: true } : { loading: true });
 }
 
 /**

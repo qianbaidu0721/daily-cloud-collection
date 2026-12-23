@@ -1,0 +1,12 @@
+.plaza-fields { color: #716e8b; font-size: 23rpx; }
+.fields-heading { display: flex; align-items: baseline; gap: 10rpx; margin-bottom: 10rpx; }
+.fields-heading--mood { margin-top: 22rpx; }
+.field-label { color: #342d59; font-size: 28rpx; font-weight: 700; }
+.caption-box { padding: 16rpx 18rpx 10rpx; border: 1rpx solid #e7e4f2; border-radius: 22rpx; background: #f8f7fd; }
+.caption-input { display: block; width: 100%; height: 130rpx; color: #342d59; font-size: 27rpx; line-height: 1.55; }
+.caption-count { display: block; text-align: right; }
+.field-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; }
+.field-mood { display: inline-flex; align-items: center; justify-content: center; gap: 6rpx; min-height: 68rpx; border: 1rpx solid #e7e4f2; border-radius: 22rpx; background: #fff; color: #514795; font-size: 24rpx; white-space: nowrap; }
+.field-mood--selected { border-color: #b5abdf; background: #eeebfc; font-weight: 650; }
+.field-icon { display: block; flex: none; width: 28rpx; height: 28rpx; }
+.field-hint { display: block; margin-top: 16rpx; line-height: 1.55; }

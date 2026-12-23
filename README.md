@@ -93,11 +93,21 @@ npm run build                        # 输出到 ../public/admin/
 | GET | `/clouds/today` | 今日收集状态 |
 | POST | `/clouds/upload` | 上传云朵 |
 | GET | `/clouds` | 我的云朵列表 |
-| GET | `/clouds/public` | 云朵广场 |
+| GET | `/clouds/public` | 云朵广场，可用 `mood=1…5` 按公开心情筛选 |
+| GET | `/clouds/public/{id}` | 匿名详情，包含公开简介和展示心情，不含私人备注及经纬度 |
+| POST / PATCH | `/clouds/{id}/visibility` | 本人设置 `is_public`，公开时可同时更新 `public_caption` 和 `public_mood` |
 | POST | `/clouds/classify` | 云型视觉识别（百炼） |
 | POST | `/clouds/card` | 生成分享卡片 |
 | GET | `/cloud-types` | 云类型列表 |
 | GET | `/location/reverse` | 经纬度逆解析 |
+
+### 广场分享
+
+上传时设置 `is_public=1`，或在云朵集选择一条记录分享。公开简介 `public_caption` 最长 160 字，新增或修改的非空简介需要微信文本审核通过。审核服务不可用时可留空。公开心情 `public_mood` 可填 1 至 5，留空沿用收藏心情。旧记录不会从私人备注生成简介。
+
+编辑时省略字段会保留原值，传 `null` 可以清空。改为私密后广场不再展示，重新分享或一键共享时会沿用已保存的公开内容。
+
+发布新版小程序前，先更新 API，执行 `php artisan migrate --force` 并刷新路由缓存。确认微信内容审核配置有效后再验证公开简介。
 
 ## 生产部署要点
 

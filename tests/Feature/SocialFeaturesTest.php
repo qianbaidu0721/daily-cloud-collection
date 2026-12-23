@@ -34,6 +34,7 @@ final class SocialFeaturesTest extends TestCase
             ['POST', '/batch-share'],
             ['POST', '/card'],
             ['PATCH', '/1/visibility'],
+            ['POST', '/1/visibility'],
         ] as [$method, $path]) {
             $this->json($method, '/api/v1/clouds'.$path)
                 ->assertForbidden()

@@ -37,6 +37,8 @@ class CloudUploadRequest extends FormRequest
             'cloud_type_confidence' => ['nullable', 'numeric', 'between:0,1'],
             'collect_date' => ['required', 'date_format:Y-m-d'],
             'is_public' => ['nullable', 'boolean'],
+            'public_caption' => ['nullable', 'string', 'max:160'],
+            'public_mood' => ['nullable', 'integer', 'between:1,5'],
         ];
     }
 
@@ -58,6 +60,8 @@ class CloudUploadRequest extends FormRequest
             'location_lat.between' => '纬度范围无效',
             'location_lng.between' => '经度范围无效',
             'note.max' => '备注不能超过 500 字',
+            'public_caption.max' => '广场简介不能超过 160 字',
+            'public_mood.between' => '请选择有效的广场心情',
             'cloud_type.exists' => '云类型无效或已停用',
         ];
     }

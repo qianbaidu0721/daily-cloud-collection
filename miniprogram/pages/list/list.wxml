@@ -5,11 +5,16 @@
     </view>
     <view class="collection-toolbar">
       <view class="collection-heading">
-        <text class="collection-heading__title">全部收藏</text>
+        <text class="collection-heading__title">{{choosingShare && socialEnabled ? '选一朵云分享' : '全部收藏'}}</text>
         <text wx:if="{{!showSkeleton && (!loadFailed || items.length)}}" class="collection-count">{{totalClouds}} 朵</text>
       </view>
       <view
-        wx:if="{{socialEnabled && items.length > 0}}"
+        wx:if="{{socialEnabled && choosingShare}}"
+        class="collection-share"
+        bindtap="cancelChoosing"
+      >取消</view>
+      <view
+        wx:elif="{{socialEnabled && items.length > 0}}"
         class="collection-share {{batchShareLoading ? 'collection-share--disabled' : ''}}"
         aria-role="button"
         aria-disabled="{{batchShareLoading}}"
@@ -92,8 +97,23 @@
 </view>
 
 <!-- 详情弹层 -->
-<view wx:if="{{detailCloud}}" class="detail-mask" style="padding-top: {{navBarHeight}}px" bindtap="closeDetail">
-  <view class="detail-panel" catchtap="noop">
+<view wx:if="{{detailCloud}}" class="detail-mask" style="padding-top: {{navBarHeight}}px" bindtap="{{publicDraft ? 'noop' : 'closeDetail'}}">
+  <view wx:if="{{publicDraft && socialEnabled}}" class="detail-panel editor-panel" catchtap="noop">
+    <view class="editor-heading">
+      <image class="editor-thumb" src="{{detailCloud.image_url}}" mode="aspectFill" />
+      <view>
+        <text class="editor-title">{{detailCloud.is_public ? '编辑广场分享' : '分享到广场'}}</text>
+        <text class="editor-sub">{{detailCloud.displayDate}} · 收藏心情 {{detailCloud.moodLabel}}</text>
+      </view>
+    </view>
+    <plaza-fields caption="{{publicDraft.caption}}" mood="{{publicDraft.mood}}" disabled="{{visibilityLoading}}" bind:change="onPublicChange" />
+    <text wx:if="{{publicError}}" class="editor-error">{{publicError}}</text>
+    <view class="editor-actions">
+      <view class="editor-cancel" bindtap="cancelPublic">取消</view>
+      <view class="editor-save" aria-role="button" bindtap="savePublic">{{visibilityLoading ? '保存中…' : (detailCloud.is_public ? '保存修改' : '确认分享')}}</view>
+    </view>
+  </view>
+  <view wx:else class="detail-panel" catchtap="noop">
     <view class="detail-close" hover-class="detail-close--pressed" catchtap="closeDetail">
       <view class="detail-close__x" />
     </view>
@@ -116,10 +136,15 @@
           <text>{{detailCloud.moodLabel}}</text>
         </view>
       </view>
-      <text wx:if="{{detailCloud.note}}">{{detailCloud.note}}</text>
-      <view class="detail-visibility" wx:if="{{socialEnabled}}" bindtap="toggleDetailVisibility">
+      <text wx:if="{{detailCloud.note}}">私人备注 · {{detailCloud.note}}</text>
+      <view wx:if="{{socialEnabled && detailCloud.is_public}}" class="public-preview">
+        <text>公开心情 · {{detailCloud.publicMoodLabel}}</text>
+        <text wx:if="{{detailCloud.public_caption}}">{{detailCloud.public_caption}}</text>
+      </view>
+      <view class="detail-visibility" wx:if="{{socialEnabled}}">
         <text>{{detailCloud.visibilityLabel}}</text>
-        <text class="detail-visibility-action">{{visibilityLoading ? '处理中…' : (detailCloud.is_public ? '设为私密' : '共享到广场')}}</text>
+        <text wx:if="{{detailCloud.is_public}}" class="detail-visibility-action" bindtap="makePrivate">{{visibilityLoading ? '处理中…' : '设为私密'}}</text>
+        <text class="detail-visibility-action" bindtap="editPublic">{{detailCloud.is_public ? '编辑分享' : '分享到广场'}}</text>
       </view>
       <view wx:if="{{shareCardEnabled}}" class="detail-share-link" catchtap="goShareCard">
         <image class="collection-icon" src="/assets/icons/collection/share.png" mode="aspectFit" />

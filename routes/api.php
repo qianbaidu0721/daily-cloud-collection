@@ -39,7 +39,8 @@ Route::prefix('v1')->group(function () {
                 ->middleware('feature.social');
             Route::post('/card', [CloudController::class, 'generateCard'])
                 ->middleware('feature.social');
-            Route::patch('/{id}/visibility', [CloudController::class, 'updateVisibility'])
+            // wx.request 部分客户端不支持 PATCH，保留原接口并允许 POST。
+            Route::match(['PATCH', 'POST'], '/{id}/visibility', [CloudController::class, 'updateVisibility'])
                 ->whereNumber('id')
                 ->middleware('feature.social');
             Route::get('/', [CloudController::class, 'listClouds']);

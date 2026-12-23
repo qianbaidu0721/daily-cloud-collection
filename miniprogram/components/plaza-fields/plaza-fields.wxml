@@ -1,0 +1,16 @@
+<view class="plaza-fields">
+  <view class="fields-heading"><text class="field-label">公开简介</text><text>选填</text></view>
+  <view class="caption-box">
+    <textarea class="caption-input" value="{{caption}}" maxlength="160" disabled="{{disabled}}" placeholder="那一刻的天空，或者你当时的心情…" cursor-spacing="24" bindinput="changeCaption" />
+    <text class="caption-count">{{caption.length}} / 160</text>
+  </view>
+  <view class="fields-heading fields-heading--mood"><text class="field-label">公开心情</text><text>选填</text></view>
+  <view class="field-moods" aria-role="radiogroup" aria-label="公开心情">
+    <view class="field-mood {{!mood ? 'field-mood--selected' : ''}}" data-mood="0" aria-role="radio" aria-checked="{{!mood}}" bindtap="changeMood">同收藏</view>
+    <view wx:for="{{moods}}" wx:key="value" class="field-mood {{mood === item.value ? 'field-mood--selected' : ''}}" data-mood="{{item.value}}" aria-role="radio" aria-checked="{{mood === item.value}}" bindtap="changeMood">
+      <image class="field-icon" src="/assets/icons/collection/mood-{{item.value}}.png" mode="aspectFit" />
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+  <text class="field-hint">审核通过后，简介和心情将与照片、城市和云型一起展示。私人备注仅自己可见。</text>
+</view>

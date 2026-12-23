@@ -87,7 +87,7 @@ class WechatContentSecurityService
             ];
         }
 
-        $suggest = strtolower((string) data_get($data, 'result.suggest', 'pass'));
+        $suggest = strtolower((string) data_get($data, 'result.suggest', 'error'));
         $label = data_get($data, 'result.label');
 
         return [

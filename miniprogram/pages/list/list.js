@@ -21,6 +21,9 @@ Page({
     loadFailed: false,
     noMore: false,
     detailCloud: null,
+    choosingShare: false,
+    publicDraft: null,
+    publicError: '',
     visibilityLoading: false,
     batchShareLoading: false,
     privateCount: 0,
@@ -36,8 +39,12 @@ Page({
     syncTabBar(this, '/pages/list/list');
     syncSocialFeatures(this);
     const app = getApp();
+    if (app.globalData.choosePlazaCloud) {
+      delete app.globalData.choosePlazaCloud;
+      this.setData({ choosingShare: true, detailCloud: null, publicDraft: null });
+    }
     if (app.globalData.selectedCalendarCloud) {
-      this.setData({ detailCloud: this.enrichItem(app.globalData.selectedCalendarCloud) });
+      this.setData({ detailCloud: this.enrichItem(app.globalData.selectedCalendarCloud), choosingShare: false, publicDraft: null });
       delete app.globalData.selectedCalendarCloud;
     }
     this.resetAndLoad();
@@ -47,6 +54,10 @@ Page({
     this.resetAndLoad().finally(() => {
       wx.stopPullDownRefresh();
     });
+  },
+
+  onHide() {
+    this.setData({ choosingShare: false });
   },
 
   onReachBottom() {
@@ -77,6 +88,7 @@ Page({
       displayDate: formatCardDate(item.collect_date),
       moodLabel: moodDisplay.label,
       moodIcon: moodDisplay.value,
+      publicMoodLabel: getMoodDisplay(item.public_mood || item.mood).label,
     };
   },
 
@@ -141,7 +153,9 @@ Page({
     const id = Number(e.detail?.id);
     const cloud = this.data.items.find((item) => item.id === id);
     if (cloud) {
-      this.setData({ detailCloud: cloud });
+      const choose = this.data.choosingShare && isPublicShareEnabled();
+      this.setData({ detailCloud: cloud, choosingShare: false, publicDraft: null });
+      if (choose) this.editPublic();
     }
   },
 
@@ -156,20 +170,50 @@ Page({
   },
 
   closeDetail() {
-    this.setData({ detailCloud: null });
+    if (!this.data.visibilityLoading) this.setData({ detailCloud: null, publicDraft: null });
   },
 
-  async toggleDetailVisibility() {
+  cancelChoosing() {
+    this.setData({ choosingShare: false });
+  },
+
+  editPublic() {
+    const cloud = this.data.detailCloud;
+    if (!cloud || !isPublicShareEnabled() || this.data.visibilityLoading) return;
+    this.setData({
+      publicDraft: { caption: cloud.public_caption || '', mood: cloud.public_mood || 0 },
+      publicError: '',
+    });
+  },
+
+  onPublicChange(e) {
+    this.setData({ publicDraft: { ...this.data.publicDraft, ...e.detail }, publicError: '' });
+  },
+
+  cancelPublic() {
+    if (!this.data.visibilityLoading) this.setData({ publicDraft: null, publicError: '' });
+  },
+
+  savePublic() {
+    if (this.data.publicDraft) return this.saveVisibility(true);
+  },
+
+  makePrivate() {
+    return this.saveVisibility(false);
+  },
+
+  async saveVisibility(nextPublic) {
     if (!isPublicShareEnabled()) return;
     const cloud = this.data.detailCloud;
     if (!cloud || this.data.visibilityLoading) return;
 
-    const nextPublic = !cloud.is_public;
-    this.setData({ visibilityLoading: true });
+    const draft = nextPublic ? this.data.publicDraft : null;
+    const fields = draft ? { caption: draft.caption.trim(), mood: draft.mood } : null;
+    this.setData({ visibilityLoading: true, publicError: '' });
 
     try {
-      const res = await api.updateCloudVisibility(cloud.id, nextPublic);
-      const updated = this.enrichItem(res.data || { ...cloud, is_public: nextPublic });
+      const res = await api.updateCloudVisibility(cloud.id, nextPublic, fields);
+      const updated = this.enrichItem(res.data);
       const items = this.data.items.map((item) => (
         item.id === cloud.id ? updated : item
       ));
@@ -179,12 +223,12 @@ Page({
         detailCloud: this.data.detailCloud?.id === cloud.id ? updated : this.data.detailCloud,
         privateCount: this.countPrivateItems(items),
         visibilityLoading: false,
+        publicDraft: null,
       });
 
-      showInfo(updated.visibilityLabel);
+      showInfo(nextPublic && updated.visibilityLabel === '已上广场' ? '已保存广场分享' : updated.visibilityLabel);
     } catch (err) {
-      console.error('切换共享失败', err);
-      this.setData({ visibilityLoading: false });
+      this.setData({ visibilityLoading: false, publicError: err.message || '保存失败，请重试' });
     }
   },
 
@@ -194,7 +238,7 @@ Page({
 
     wx.showModal({
       title: '一键共享',
-      content: '共享所有符合条件的私有云朵？审核通过后，广场会显示照片、心情和城市。备注仅自己可见。',
+      content: '共享所有符合条件的私有云朵？将展示照片、城市、云型和心情，之前保存的公开简介也会重新展示。私人备注仅自己可见。',
       confirmText: '全部共享',
       success: async (res) => {
         if (!res.confirm) return;

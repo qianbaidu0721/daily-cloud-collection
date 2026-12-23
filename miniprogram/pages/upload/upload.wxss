@@ -256,6 +256,8 @@
 }
 .share-text { min-width: 0; flex: 1; margin-right: 16rpx; }
 .share-label { margin-bottom: 6rpx; }
+.public-editor { margin-top: 24rpx; }
+.mood-icon { width: 52rpx; height: 52rpx; }
 .share-hint { display: block; color: var(--text-secondary); font-size: 24rpx; line-height: 1.5; }
 
 .submit-error {

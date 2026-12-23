@@ -108,8 +108,9 @@ function request(options) {
         }
 
         if (statusCode >= 400) {
-          reportError(body.msg || '网络错误');
-          const error = new Error(body.msg || `HTTP ${statusCode}`);
+          const message = body.msg || Object.values(body.errors || {})[0]?.[0];
+          reportError(message || '网络错误');
+          const error = new Error(message || `HTTP ${statusCode}`);
           error.statusCode = statusCode;
           reject(error);
           return;

@@ -31,6 +31,7 @@ Page({
     submitting: false,
     submitError: '',
     isPublic: false,
+    publicDraft: { caption: '', mood: 0 },
     socialEnabled: false,
     showUploadProgress: false,
     uploadProgress: 0,
@@ -235,6 +236,10 @@ Page({
     this.setData({ isPublic: isPublicShareEnabled() && e.detail.value });
   },
 
+  onPublicChange(e) {
+    this.setData({ publicDraft: { ...this.data.publicDraft, ...e.detail }, submitError: '' });
+  },
+
   fetchLocation() {
     this.setData({
       locationLoading: true,
@@ -322,7 +327,7 @@ Page({
       return;
     }
 
-    const { tempImagePath, form, cloudTypeSource, classifyConfidence, isPublic } = this.data;
+    const { tempImagePath, form, cloudTypeSource, classifyConfidence, isPublic, publicDraft } = this.data;
     if (!form.mood) {
       showInfo(MSG.NO_MOOD);
       return;
@@ -348,6 +353,10 @@ Page({
         is_public: isPublic && isPublicShareEnabled() ? '1' : '0',
       };
 
+      if (formData.is_public === '1') {
+        if (publicDraft.caption.trim()) formData.public_caption = publicDraft.caption.trim();
+        if (publicDraft.mood) formData.public_mood = String(publicDraft.mood);
+      }
       if (form.cloud_type) {
         formData.cloud_type = form.cloud_type;
       }
