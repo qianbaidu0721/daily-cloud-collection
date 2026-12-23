@@ -10,8 +10,12 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class CloudClassifyService
 {
+    public function __construct(
+        private readonly AiModelConfigService $aiModelConfigService
+    ) {}
+
     /**
-     * 使用百炼 qwen 视觉模型识别云型
+     * 使用后台选定的视觉模型识别云型。
      *
      * @return array{
      *     cloud_type: string,
@@ -33,10 +37,14 @@ class CloudClassifyService
             return $this->fallbackResult('未配置可用云类型');
         }
 
-        $apiKey = config('dashscope.api_key');
+        $aiConfig = $this->aiModelConfigService->current();
+        $apiKey = $aiConfig['api_key'];
 
         if (blank($apiKey)) {
-            Log::warning('DASHSCOPE_API_KEY not configured, skip cloud classify');
+            Log::warning('AI model API key not configured, skip cloud classify', [
+                'provider' => $aiConfig['provider'],
+                'model' => $aiConfig['model'],
+            ]);
 
             return $this->fallbackResult('未配置识别服务');
         }
@@ -71,7 +79,7 @@ class CloudClassifyService
 PROMPT;
 
         $payload = [
-            'model' => config('dashscope.model', 'qwen3.6-flash'),
+            'model' => $aiConfig['model'],
             'messages' => [
                 [
                     'role' => 'user',
@@ -87,26 +95,32 @@ PROMPT;
                     ],
                 ],
             ],
-            'enable_thinking' => (bool) config('dashscope.enable_thinking', false),
         ];
+        if ($aiConfig['provider'] === 'dashscope') {
+            $payload['enable_thinking'] = (bool) config('dashscope.enable_thinking', false);
+        }
 
         try {
             $response = Http::withToken($apiKey)
                 ->timeout((int) config('dashscope.timeout', 30))
                 ->acceptJson()
-                ->post(rtrim((string) config('dashscope.base_url'), '/').'/chat/completions', $payload);
+                ->withoutRedirecting()
+                ->post(rtrim($aiConfig['base_url'], '/').'/chat/completions', $payload);
         } catch (ConnectionException $e) {
-            Log::warning('DashScope classify connection failed', [
-                'message' => $e->getMessage(),
+            Log::warning('AI model classify connection failed', [
+                'provider' => $aiConfig['provider'],
+                'model' => $aiConfig['model'],
+                'exception_type' => get_class($e),
             ]);
 
             return $this->fallbackResult('识别服务连接失败');
         }
 
         if (! $response->successful()) {
-            Log::warning('DashScope classify request failed', [
+            Log::warning('AI model classify request failed', [
+                'provider' => $aiConfig['provider'],
+                'model' => $aiConfig['model'],
                 'status' => $response->status(),
-                'body' => mb_substr($response->body(), 0, 500),
             ]);
 
             return $this->fallbackResult('识别服务暂时不可用');
@@ -127,8 +141,9 @@ PROMPT;
         }
 
         if (! is_string($content) || trim($content) === '') {
-            Log::warning('DashScope classify empty content', [
-                'payload' => $response->json(),
+            Log::warning('AI model classify empty content', [
+                'provider' => $aiConfig['provider'],
+                'model' => $aiConfig['model'],
             ]);
 
             return $this->fallbackResult('识别结果为空');
@@ -137,8 +152,9 @@ PROMPT;
         $parsed = $this->parseModelJson($content);
 
         if ($parsed === null) {
-            Log::warning('DashScope classify JSON parse failed', [
-                'content' => mb_substr($content, 0, 500),
+            Log::warning('AI model classify JSON parse failed', [
+                'provider' => $aiConfig['provider'],
+                'model' => $aiConfig['model'],
             ]);
 
             return $this->fallbackResult('识别结果解析失败');

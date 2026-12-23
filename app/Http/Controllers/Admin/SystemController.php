@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Concerns\ApiResponse;
+use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
+use App\Services\AiModelConfigService;
 use App\Services\FeatureFlagService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class SystemController extends Controller
 {
@@ -24,7 +26,8 @@ class SystemController extends Controller
     ];
 
     public function __construct(
-        private readonly FeatureFlagService $featureFlagService
+        private readonly FeatureFlagService $featureFlagService,
+        private readonly AiModelConfigService $aiModelConfigService
     ) {}
 
     /**
@@ -90,6 +93,49 @@ class SystemController extends Controller
             'social_enabled' => $this->featureFlagService->isSocialEnabled(true),
             'settings_table_ready' => true,
         ], $enabled ? '已开启广场与共享' : '已关闭广场与共享');
+    }
+
+    public function aiSettings(): JsonResponse
+    {
+        try {
+            return $this->success($this->aiModelConfigService->publicSettings())
+                ->header('Cache-Control', 'no-store, private');
+        } catch (\Throwable $e) {
+            Log::error('AI settings read failed', ['exception_type' => get_class($e)]);
+
+            return $this->error('读取模型配置失败，请检查数据库及应用加密密钥', 50023, 500);
+        }
+    }
+
+    public function updateAiSettings(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'provider' => ['required', 'string', Rule::in(array_keys(AiModelConfigService::PROVIDERS))],
+            'model' => ['required', 'string', 'max:128'],
+            'api_key' => ['nullable', 'string', 'max:2048'],
+        ]);
+
+        try {
+            $this->aiModelConfigService->update(
+                $validated['provider'], $validated['model'], $validated['api_key'] ?? null
+            );
+            $settings = $this->aiModelConfigService->publicSettings();
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 42223, 422);
+        } catch (\Throwable $e) {
+            Log::error('AI settings update failed', ['exception_type' => get_class($e)]);
+
+            return $this->error('保存模型配置失败，请检查数据库及应用加密密钥', 50024, 500);
+        }
+
+        Log::info('Admin updated AI model settings', [
+            'admin_id' => auth('admin')->id(),
+            'provider' => $validated['provider'],
+            'model' => $validated['model'],
+        ]);
+
+        return $this->success($settings, '模型配置已保存，下次识别立即生效')
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function clearCache(): JsonResponse

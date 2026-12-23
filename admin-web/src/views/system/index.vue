@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh, Share } from '@element-plus/icons-vue'
 import PageHeading from '@/components/PageHeading.vue'
+import AiModelSettings from '@/components/AiModelSettings.vue'
 import { fetchSettings, updateSettings } from '@/api/system'
 
 const loading = ref(false)
@@ -92,6 +93,7 @@ onMounted(() => {
         </div>
       </div>
     </el-card>
+    <AiModelSettings />
   </div>
 </template>
 

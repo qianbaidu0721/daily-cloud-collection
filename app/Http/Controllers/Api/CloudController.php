@@ -38,7 +38,7 @@ class CloudController extends Controller
     ) {}
 
     /**
-     * 识别云型（阿里云百炼视觉模型）
+     * 使用管理后台配置的视觉模型识别云型。
      */
     public function classify(CloudClassifyRequest $request): JsonResponse
     {

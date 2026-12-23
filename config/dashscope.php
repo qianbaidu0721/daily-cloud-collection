@@ -6,7 +6,8 @@ return [
     | 阿里云百炼（DashScope）视觉识别
     |--------------------------------------------------------------------------
     | 文档：https://help.aliyun.com/zh/model-studio/vision
-    | 默认使用 OpenAI 兼容模式 + qwen3.6-flash
+    | 尚未在管理后台保存模型配置时使用以下环境变量。
+    | 超时及置信度阈值继续适用于后台选择的视觉服务商。
     */
     'api_key' => env('DASHSCOPE_API_KEY'),
 

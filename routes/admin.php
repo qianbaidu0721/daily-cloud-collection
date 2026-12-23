@@ -70,6 +70,9 @@ Route::prefix('admin/v1')->group(function () {
         Route::delete('/cloud-types/{id}', [CloudTypeController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/system/settings', [SystemController::class, 'settings']);
+        Route::get('/system/ai-settings', [SystemController::class, 'aiSettings']);
+        Route::post('/system/ai-settings', [SystemController::class, 'updateAiSettings'])
+            ->middleware('throttle:20,1');
         Route::post('/system/settings', [SystemController::class, 'updateSettings'])
             ->middleware('throttle:20,1');
         Route::put('/system/settings', [SystemController::class, 'updateSettings'])

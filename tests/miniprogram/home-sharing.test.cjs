@@ -11,7 +11,7 @@ function boot(scene, fileSystem) {
   let app;
   let page;
   const deps = {
-    auth: { ensureLogin() { calls.push('login'); } },
+    auth: { ensureLogin() { calls.push('login'); }, getUser() { return {}; } },
     features: { loadFeatures() { calls.push('features'); } },
     util: { getNavLayout() { calls.push('layout'); return {}; } },
     tabbar: {
