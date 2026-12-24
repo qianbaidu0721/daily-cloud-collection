@@ -31,7 +31,7 @@ class AuthController extends Controller
             $admin = AdminUser::where('email', $credentials['email'])->first();
 
             if ($admin === null || ! Hash::check($credentials['password'], $admin->password)) {
-                return $this->error('邮箱或密码错误', 40101, 401);
+                return $this->error('账号或密码错误', 40101, 401);
             }
 
             if (! $admin->is_active) {

@@ -20,8 +20,8 @@ const form = reactive({
 
 const rules: FormRules = {
   email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '邮箱格式不正确', trigger: 'blur' },
+    { required: true, message: '请输入账号', trigger: 'blur' },
+    { max: 255, message: '账号长度不能超过 255 个字符', trigger: 'blur' },
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
@@ -72,7 +72,7 @@ async function handleSubmit() {
         @keyup.enter="handleSubmit"
       >
         <el-form-item prop="email">
-          <el-input v-model="form.email" placeholder="管理员邮箱" autocomplete="username" />
+          <el-input v-model="form.email" placeholder="管理员账号" autocomplete="username" />
         </el-form-item>
         <el-form-item prop="password">
           <el-input

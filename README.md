@@ -18,6 +18,8 @@
 | 扫码打开云屿集 | [进入管理后台](https://cloud.chocei.com/admin/)（需管理员账号） |
 | [![微信小程序正式版二维码](docs/screenshots/miniprogram-qr.jpg)](docs/screenshots/miniprogram-qr.jpg) | [查看后台仪表盘截图](docs/screenshots/admin-dashboard.png) |
 
+后台体验账号为 `admin`，密码为 `admin123`。
+
 > 使用微信扫描正式版小程序码即可进入云屿集。
 
 ### 微信小程序
