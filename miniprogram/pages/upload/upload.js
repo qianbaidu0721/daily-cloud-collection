@@ -112,19 +112,43 @@ Page({
           showInfo('图片不能超过 5MB');
           return;
         }
-        this.setData({
-          tempImagePath: file.tempFilePath,
-          canSubmit: true,
-          submitError: '',
-          'form.cloud_type': '',
-          classifyStatus: 'loading',
-          classifyHint: '',
-          classifyConfidence: 0,
-          classifyConfidencePercent: 0,
-          showTypePicker: false,
-          cloudTypeSource: '',
+        wx.compressImage({
+          src: file.tempFilePath,
+          quality: 50,
+          success: ({ tempFilePath }) => {
+            const applyImage = (path) => {
+              this.setData({
+                tempImagePath: path,
+                canSubmit: true,
+                submitError: '',
+                'form.cloud_type': '',
+                classifyStatus: 'loading',
+                classifyHint: '',
+                classifyConfidence: 0,
+                classifyConfidencePercent: 0,
+                showTypePicker: false,
+                cloudTypeSource: '',
+              });
+              this.classifyImage(path);
+            };
+            wx.getFileInfo({
+              filePath: tempFilePath,
+              success: ({ size }) => {
+                if (size > 1024 * 1024) {
+                  this.setData({ tempImagePath: '', canSubmit: false, classifyStatus: 'fail' });
+                  showInfo('图片压缩后仍超过 1 MB，请选择较小的图片');
+                  return;
+                }
+                applyImage(tempFilePath);
+              },
+              fail: () => showInfo('图片处理失败，请重新选择'),
+            });
+          },
+          fail: () => {
+            this.setData({ tempImagePath: '', canSubmit: false, classifyStatus: 'fail' });
+            showInfo('图片处理失败，请重新选择');
+          },
         });
-        this.classifyImage(file.tempFilePath);
       },
       fail: () => {
         showInfo(MSG.NO_IMAGE);

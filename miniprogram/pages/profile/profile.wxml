@@ -3,13 +3,12 @@
     <view class="profile-orbit profile-orbit--one"></view>
     <view class="profile-orbit profile-orbit--two"></view>
     <view class="avatar-picker-wrap">
-      <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploadingAvatar || loading || saving}}" aria-label="选择微信头像">
-        <image wx:if="{{avatar && !avatarFailed}}" class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="onAvatarError" />
-        <view wx:else class="profile-avatar profile-avatar--default"><text>☁</text></view>
-      </button>
-      <view class="avatar-edit-badge">＋</view>
+      <image wx:if="{{avatar && !avatarFailed}}" class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="onAvatarError" />
+      <view wx:else class="profile-avatar profile-avatar--default"><text>☁</text></view>
+      <view class="avatar-edit-badge" aria-hidden="true">＋</view>
+      <button class="avatar-picker" size="mini" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploadingAvatar || loading || saving}}" aria-label="选择微信头像"></button>
     </view>
-    <text class="profile-display-name">{{nickname || '云朵旅人000000'}}</text>
+    <text class="profile-display-name">{{nickname || '云朵旅人'}}</text>
     <text class="profile-subtitle">每天留下一朵云，也留下当时的自己</text>
     <text class="avatar-tip">点击头像，可从微信头像中选择</text>
   </view>

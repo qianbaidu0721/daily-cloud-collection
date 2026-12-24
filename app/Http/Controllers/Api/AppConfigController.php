@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Concerns\ApiResponse;
+use App\Services\FeatureFlagService;
 use Illuminate\Http\JsonResponse;
 
 class AppConfigController extends Controller
@@ -13,9 +14,9 @@ class AppConfigController extends Controller
     /**
      * 小程序启动配置（含功能开关）
      */
-    public function __invoke(): JsonResponse
+    public function __invoke(FeatureFlagService $features): JsonResponse
     {
-        $socialEnabled = (bool) config('features.social_enabled', true);
+        $socialEnabled = $features->isSocialEnabled();
 
         return $this->success([
             'features' => [

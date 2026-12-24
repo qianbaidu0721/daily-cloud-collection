@@ -10,6 +10,7 @@ use App\Models\Cloud;
 use App\Models\User;
 use App\Services\CloudCardService;
 use App\Services\CloudClassifyService;
+use App\Services\FeatureFlagService;
 use App\Services\LocationService;
 use App\Services\WechatContentSecurityService;
 use Carbon\Carbon;
@@ -45,6 +46,11 @@ class CloudController extends Controller
         /** @var UploadedFile $image */
         $image = $request->file('image');
 
+        $imageCheck = $this->contentSecurityService->checkImage($image);
+        if (! $imageCheck['ok']) {
+            return $this->error($imageCheck['message'] ?? '图片未通过安全检测', 4004, $imageCheck['suggest'] === 'error' ? 503 : 400);
+        }
+
         try {
             $result = $this->cloudClassifyService->classify($image);
         } catch (\Throwable $e) {
@@ -65,7 +71,7 @@ class CloudController extends Controller
      * @param  CloudUploadRequest  $request
      * @return JsonResponse
      */
-    public function upload(CloudUploadRequest $request): JsonResponse
+    public function upload(CloudUploadRequest $request, FeatureFlagService $features): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -86,7 +92,7 @@ class CloudController extends Controller
             }
         }
 
-        $makePublic = config('features.social_enabled', true) && $request->boolean('is_public');
+        $makePublic = $request->boolean('is_public') && $features->isSocialEnabled();
         $caption = $makePublic ? $this->normalizePublicCaption($request->input('public_caption')) : null;
         if ($caption !== null && ($failure = $this->checkPublicCaption($caption, $user))) {
             return $failure;
@@ -97,6 +103,11 @@ class CloudController extends Controller
 
         /** @var UploadedFile $image */
         $image = $request->file('image');
+        $imageCheck = $this->contentSecurityService->checkImage($image);
+        if (! $imageCheck['ok']) {
+            return $this->error($imageCheck['message'] ?? '图片未通过安全检测', 4004, $imageCheck['suggest'] === 'error' ? 503 : 400);
+        }
+
         $date = Carbon::createFromFormat('Y-m-d', $collectDate);
         $directory = sprintf(
             'clouds/%s/%s/%s',
@@ -153,9 +164,7 @@ class CloudController extends Controller
                 }
 
                 if ($this->hasSecCheckColumn()) {
-                    $payload['sec_check_status'] = $this->contentSecurityService->enabled()
-                        ? 'pending'
-                        : 'skipped';
+                    $payload['sec_check_status'] = $imageCheck['suggest'] === 'pass' ? 'pass' : 'skipped';
                 }
 
                 $cloud = Cloud::create($payload);
@@ -187,8 +196,6 @@ class CloudController extends Controller
 
             return $this->error('保存失败，请稍后重试', 5002, 500);
         }
-
-        $this->dispatchMediaSecCheck($cloud->fresh(), $user);
 
         return $this->success(
             $this->formatCloud($cloud->fresh()),
@@ -620,39 +627,6 @@ class CloudController extends Controller
                 : null,
             'author_label' => '某位云友',
         ];
-    }
-
-    /**
-     * 提交图片异步内容安全检测
-     */
-    private function dispatchMediaSecCheck(Cloud $cloud, User $user): void
-    {
-        if (! $this->hasSecCheckColumn() || ! $this->contentSecurityService->enabled()) {
-            return;
-        }
-
-        $path = Storage::disk('public')->url($cloud->image_path);
-        $imageUrl = str_starts_with($path, 'http') ? $path : url($path);
-
-        $result = $this->contentSecurityService->checkMediaAsync(
-            $imageUrl,
-            (string) $user->openid,
-            2
-        );
-
-        if (! $result['ok'] || blank($result['trace_id'])) {
-            Log::warning('Cloud media sec check submit failed', [
-                'cloud_id' => $cloud->id,
-                'message' => $result['message'],
-            ]);
-
-            return;
-        }
-
-        $cloud->update([
-            'sec_check_trace_id' => $result['trace_id'],
-            'sec_check_status' => 'pending',
-        ]);
     }
 
     /**

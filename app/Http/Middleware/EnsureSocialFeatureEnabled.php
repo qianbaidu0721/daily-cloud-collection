@@ -2,15 +2,18 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\FeatureFlagService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureSocialFeatureEnabled
 {
+    public function __construct(private readonly FeatureFlagService $features) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        if (! config('features.social_enabled', true)) {
+        if (! $this->features->isSocialEnabled()) {
             return response()->json([
                 'code' => 40301,
                 'msg' => '广场与分享功能暂未开放',

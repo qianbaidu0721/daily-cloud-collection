@@ -39,16 +39,16 @@ class SystemController extends Controller
             $tableReady = $this->featureFlagService->settingsTableReady();
 
             return $this->success([
-                'social_enabled' => $this->featureFlagService->isSocialEnabled(true),
+                'social_enabled' => $this->featureFlagService->readSocialSetting(),
                 'settings_table_ready' => $tableReady,
-            ]);
+            ])->header('Cache-Control', 'no-store');
         } catch (\Throwable $e) {
             Log::error('Admin settings read failed', [
                 'message' => $e->getMessage(),
             ]);
 
             return $this->error(
-                '读取设置失败：'.$e->getMessage().'（若未迁移请执行 php artisan migrate）',
+                '读取设置失败，请检查数据库及 settings 表',
                 50021,
                 500
             );
@@ -63,7 +63,7 @@ class SystemController extends Controller
         /** @var AdminUser|null $admin */
         $admin = auth('admin')->user();
 
-        $validated = $request->validate([
+        $request->validate([
             'social_enabled' => ['required', 'boolean'],
         ]);
 
@@ -77,7 +77,7 @@ class SystemController extends Controller
             ]);
 
             return $this->error(
-                $e->getMessage() ?: '保存设置失败，请稍后重试',
+                '保存设置失败，请检查数据库及 settings 表',
                 50022,
                 500
             );
@@ -90,9 +90,9 @@ class SystemController extends Controller
         ]);
 
         return $this->success([
-            'social_enabled' => $this->featureFlagService->isSocialEnabled(true),
+            'social_enabled' => $enabled,
             'settings_table_ready' => true,
-        ], $enabled ? '已开启广场与共享' : '已关闭广场与共享');
+        ], $enabled ? '已开启广场与共享' : '已关闭广场与共享')->header('Cache-Control', 'no-store');
     }
 
     public function aiSettings(): JsonResponse
@@ -161,9 +161,6 @@ class SystemController extends Controller
                 ];
             }
         }
-
-        $this->featureFlagService->forgetAllFeatureCaches();
-        $this->featureFlagService->syncRuntimeConfig();
 
         $allSuccess = collect($results)->every(fn (array $item): bool => $item['success']);
 

@@ -2,12 +2,72 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdminUser;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\FeatureFlagService;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 final class SocialFeaturesTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config([
+            'app.key' => 'base64:'.base64_encode(str_repeat('t', 32)),
+            'jwt.secret' => str_repeat('fixture-jwt-secret-', 4),
+            'cache.default' => 'array',
+            'cache.stores.file' => ['driver' => 'array'],
+            'database.default' => 'social_test',
+            'database.connections.social_test' => ['driver' => 'sqlite', 'database' => ':memory:'],
+        ]);
+    }
+
+    public function test_admin_save_controls_configuration_and_access_despite_stale_file_cache(): void
+    {
+        foreach (['*create_settings_table', '*create_admin_users_table'] as $name) {
+            (require glob(database_path("migrations/$name.php"))[0])->up();
+        }
+        $admin = AdminUser::create([
+            'name' => 'Test administrator', 'email' => 'social@example.test',
+            'password' => 'fixture-password', 'is_active' => true,
+        ]);
+        $this->withToken(auth('admin')->login($admin));
+        $this->actingAs(new User(['openid' => 'test-user']), 'api');
+        $url = '/api/admin/v1/system/settings';
+        foreach ([false, true, false] as $enabled) {
+            $this->postJson($url, ['social_enabled' => $enabled])
+                ->assertOk()->assertJsonPath('data.social_enabled', $enabled);
+            $this->assertSame($enabled ? '1' : '0', Setting::where('key', FeatureFlagService::KEY_SOCIAL_ENABLED)->value('value'));
+
+            // 模拟新请求启动时遗留的相反状态。
+            Cache::store('file')->put('setting:'.FeatureFlagService::KEY_SOCIAL_ENABLED, $enabled ? '0' : '1');
+            config(['features.social_enabled' => ! $enabled]);
+            $this->getJson($url)->assertOk()->assertJsonPath('data.social_enabled', $enabled);
+            $this->getJson('/api/v1/config')->assertOk()
+                ->assertJsonPath('data.features.social_enabled', $enabled)
+                ->assertJsonPath('data.features.plaza_enabled', $enabled)
+                ->assertJsonPath('data.features.public_share_enabled', $enabled)
+                ->assertJsonPath('data.features.share_card_enabled', $enabled);
+            $this->postJson('/api/v1/clouds/card')->assertStatus($enabled ? 422 : 403);
+            if (! $enabled) {
+                $this->getJson('/api/v1/clouds/public')->assertForbidden()->assertJsonPath('code', 40301);
+            }
+        }
+    }
+
+    public function test_unreadable_setting_does_not_enable_public_features(): void
+    {
+        config(['features.social_enabled' => true]);
+        Schema::shouldReceive('hasTable')->with('settings')->andThrow(new \RuntimeException('Unavailable'));
+        $this->getJson('/api/v1/config')->assertOk()->assertJsonPath('data.features.plaza_enabled', false);
+        $this->actingAs(new User(['openid' => 'test-user']), 'api');
+        $this->getJson('/api/v1/clouds/public')->assertForbidden();
+    }
+
     public function test_public_configuration_matches_the_server_switch(): void
     {
         foreach ([false, true] as $enabled) {

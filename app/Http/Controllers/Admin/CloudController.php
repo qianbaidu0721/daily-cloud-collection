@@ -153,7 +153,7 @@ class CloudController extends Controller
             'user_id' => $cloud->user_id,
             'user' => $user ? [
                 'id' => $user->id,
-                'nickname' => $user->nickname,
+                'nickname' => $user->resolvedNickname(),
                 'avatar' => $user->avatar,
                 'total_days' => (int) $user->total_days,
             ] : null,

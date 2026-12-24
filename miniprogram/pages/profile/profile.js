@@ -2,10 +2,12 @@ const api = require('../../utils/api');
 const { ensureLogin, getUser, saveUser } = require('../../utils/auth');
 const { showFail, showSuccess } = require('../../utils/toast');
 
+const DEFAULT_NICKNAME = '云朵旅人';
+
 function asUser(value = {}) {
   return {
     ...value,
-    nickname: (value.nickname || '').trim() || '云朵旅人000000',
+    nickname: (value.nickname || '').trim() || DEFAULT_NICKNAME,
   };
 }
 
@@ -16,13 +18,17 @@ Page({
     uploadingAvatar: false,
     avatarFailed: false,
     avatar: '',
-    nickname: '云朵旅人000000',
-    originalNickname: '云朵旅人000000',
+    nickname: DEFAULT_NICKNAME,
+    originalNickname: DEFAULT_NICKNAME,
     nicknameChanged: false,
   },
 
   async onLoad() {
     const cached = asUser(getUser());
+    // 仅清理旧版缓存的默认编号，服务器返回的自定义昵称原样展示。
+    if (cached.nickname === DEFAULT_NICKNAME + String(cached.id || 0).padStart(6, '0')) {
+      cached.nickname = DEFAULT_NICKNAME;
+    }
     this.applyUser(cached);
 
     try {

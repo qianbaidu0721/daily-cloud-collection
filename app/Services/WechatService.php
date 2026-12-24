@@ -6,6 +6,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use RuntimeException;
 
 class WechatService
@@ -131,5 +132,18 @@ class WechatService
         }
 
         return $data;
+    }
+
+    /** @return array<string, mixed> */
+    public function postMedia(string $path, UploadedFile $media): array
+    {
+        $token = $this->getAccessToken();
+        $response = Http::timeout((int) config('wechat.sec_check_timeout', 8))
+            ->attach('media', file_get_contents($media->getRealPath()), $media->getClientOriginalName())
+            ->post('https://api.weixin.qq.com'.$path.'?access_token='.urlencode($token));
+
+        $data = $response->json();
+
+        return is_array($data) ? $data : [];
     }
 }

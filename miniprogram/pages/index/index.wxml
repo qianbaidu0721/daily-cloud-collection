@@ -8,16 +8,16 @@
 <view wx:else class="page-index">
   <view class="header page-column" style="padding-top: {{statusBarHeight}}px">
     <view class="header-topline" style="height: {{navContentHeight}}px; padding-right: {{navPaddingRight}}px">
-      <view class="header-identity">
-        <view class="profile-entry" bindtap="openProfile" aria-label="打开个人资料">
-          <image wx:if="{{profileAvatar && !profileAvatarFailed}}" class="profile-entry__avatar" src="{{profileAvatar}}" mode="aspectFill" binderror="onProfileAvatarError" />
-          <view wx:else class="profile-entry__avatar profile-entry__avatar--default">☁</view>
-        </view>
-        <text class="page-title">今天的云</text>
-      </view>
+      <text class="page-title">今天的云</text>
     </view>
     <text class="header-kicker">DAILY COLLECTION</text>
-    <text class="date-text">{{dateHeader}}</text>
+    <view class="date-row">
+      <text class="date-text">{{dateHeader}}</text>
+      <view class="profile-entry" bindtap="openProfile" aria-role="button" aria-label="打开个人资料">
+        <image wx:if="{{profileAvatar && !profileAvatarFailed}}" class="profile-entry__avatar" src="{{profileAvatar}}" mode="aspectFill" binderror="onProfileAvatarError" />
+        <view wx:else class="profile-entry__avatar profile-entry__avatar--default">☁</view>
+      </view>
+    </view>
   </view>
 
   <view wx:if="{{isLoading}}" class="page-loading">

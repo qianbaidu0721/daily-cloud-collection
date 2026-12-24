@@ -89,12 +89,29 @@ test('Moments single-page mode skips login, requests and share menu setup', () =
   assert.deepEqual(calls, []);
 });
 
-test('home profile entry shows only a circular avatar before the page title', () => {
+function assertSquareFrame(styles, selector) {
+  const rule = styles.split(selector + ' {')[1]?.split('}')[0];
+  assert.ok(rule, selector);
+  const width = rule.match(/\bwidth:\s*(\d+rpx)/)?.[1];
+  assert.ok(width);
+  assert.equal(rule.match(/\bheight:\s*(\d+rpx)/)?.[1], width);
+  return rule;
+}
+
+test('home profile entry shows only an avatar at the right of the date row', () => {
   const template = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
   const styles = fs.readFileSync(path.join(root, 'pages/index/index.wxss'), 'utf8');
-  const entry = template.match(/class="header-identity"([\s\S]*?)<\/view>\s*<text class="page-title">/);
-  assert.ok(entry, 'profile avatar should be in the top-left identity row');
-  assert.match(entry[1], /class="profile-entry"/);
-  assert.doesNotMatch(entry[1], /profileNickname|profile-entry__name/);
-  assert.match(styles, /\.profile-entry[^\n]*width:\s*70rpx[^\n]*height:\s*70rpx[^\n]*border-radius:\s*50%/);
+  assert.match(template, /class="date-row">\s*<text class="date-text">{{dateHeader}}<\/text>\s*<view class="profile-entry"[^>]*bindtap="openProfile"/);
+  assert.doesNotMatch(template, /profileNickname|profile-entry__name/);
+  assert.match(styles, /\.date-row\s*\{[^}]*justify-content:\s*space-between/);
+  assert.match(assertSquareFrame(styles, '.profile-entry'), /border-radius:\s*50%/);
+});
+
+test('profile avatar and fallback are sized independently of the WeChat picker button', () => {
+  const template = fs.readFileSync(path.join(root, 'pages/profile/profile.wxml'), 'utf8');
+  const styles = fs.readFileSync(path.join(root, 'pages/profile/profile.wxss'), 'utf8');
+  assert.match(template, /class="avatar-picker-wrap">\s*<image[^>]*class="profile-avatar"[^>]*mode="aspectFill"/);
+  assert.match(template, /<button[^>]*open-type="chooseAvatar"[^>]*bindchooseavatar="onChooseAvatar"[^>]*>\s*<\/button>/);
+  assertSquareFrame(styles, '.avatar-picker-wrap');
+  assert.match(styles, /\.profile-avatar\s*\{[^}]*width:\s*100%[^}]*height:\s*100%[^}]*border-radius:\s*50%/);
 });

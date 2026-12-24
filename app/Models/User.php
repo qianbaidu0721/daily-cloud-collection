@@ -12,6 +12,8 @@ class User extends Authenticatable implements JWTSubject
 {
     use HasFactory, Notifiable;
 
+    public const DEFAULT_NICKNAME = '云朵旅人';
+
     protected $fillable = [
         'openid',
         'unionid',
@@ -32,14 +34,9 @@ class User extends Authenticatable implements JWTSubject
         'remember_token',
     ];
 
-    public static function defaultNicknameFor(?int $id): string
-    {
-        return '云朵旅人'.str_pad((string) ($id ?? 0), 6, '0', STR_PAD_LEFT);
-    }
-
     public function resolvedNickname(): string
     {
-        return $this->nickname ?: self::defaultNicknameFor($this->id);
+        return filled($this->nickname) ? $this->nickname : self::DEFAULT_NICKNAME;
     }
 
     public function clouds(): HasMany

@@ -94,22 +94,53 @@ final class PlazaSharingTest extends TestCase
         $this->assertNull($cloud->fresh()->public_mood);
     }
 
-    public function test_upload_checks_only_the_public_caption_and_waits_for_image_approval(): void
+    public function test_upload_checks_image_before_saving_and_publishes_only_after_image_passes(): void
     {
         $this->mock(WechatContentSecurityService::class, function (MockInterface $mock) {
             $mock->shouldReceive('checkText')->once()->with('落日', 'owner', 4)->andReturn(['ok' => true, 'suggest' => 'pass']);
-            $mock->shouldReceive('enabled')->andReturn(true);
-            $mock->shouldReceive('checkMediaAsync')->twice()->andReturn(['ok' => true, 'trace_id' => 'test-photo']);
+            $mock->shouldReceive('checkImage')->twice()->andReturn(['ok' => true, 'suggest' => 'pass']);
         });
         $payload = ['mood' => '2', 'public_caption' => '落日', 'public_mood' => '4'];
         $this->postJson('/api/v1/clouds/upload', $payload + [
             'collect_date' => '2026-06-11', 'is_public' => '1', 'image' => UploadedFile::fake()->image('sun.jpg'),
         ])->assertOk()->assertJsonPath('data.public_caption', '落日')->assertJsonPath('data.public_mood', 4)
-            ->assertJsonPath('data.sec_check_status', 'pending');
-        $this->getJson('/api/v1/clouds/public?mood=4')->assertJsonCount(0, 'data.items');
+            ->assertJsonPath('data.sec_check_status', 'pass');
+        $this->getJson('/api/v1/clouds/public?mood=4')->assertJsonCount(1, 'data.items');
         $this->postJson('/api/v1/clouds/upload', $payload + [
             'collect_date' => '2026-06-12', 'is_public' => '0', 'image' => UploadedFile::fake()->image('sky.jpg'),
         ])->assertOk()->assertJsonPath('data.public_caption', null)->assertJsonPath('data.public_mood', null);
+    }
+
+    public function test_upload_stays_private_when_the_client_still_requests_sharing_after_shutdown(): void
+    {
+        (require glob(database_path('migrations/*create_settings_table.php'))[0])->up();
+        app(\App\Services\FeatureFlagService::class)->setSocialEnabled(false);
+        $this->mock(WechatContentSecurityService::class, function (MockInterface $mock) {
+            $mock->shouldReceive('checkImage')->once()->andReturn(['ok' => true, 'suggest' => 'skipped']);
+        });
+        $this->postJson('/api/v1/clouds/upload', [
+            'collect_date' => '2026-06-11', 'mood' => '2', 'is_public' => '1',
+            'public_caption' => '落日', 'public_mood' => '4', 'image' => UploadedFile::fake()->image('sun.jpg'),
+        ])->assertOk()->assertJsonPath('data.is_public', false);
+        $this->assertDatabaseHas('clouds', [
+            'user_id' => $this->owner->id, 'is_public' => false, 'public_caption' => null, 'public_mood' => null,
+        ]);
+    }
+
+    public function test_upload_does_not_save_or_increment_user_when_image_check_fails(): void
+    {
+        $this->mock(WechatContentSecurityService::class, function (MockInterface $mock) {
+            $mock->shouldReceive('checkImage')->once()->andReturn([
+                'ok' => false, 'suggest' => 'risky', 'message' => '图片未通过安全审核，请更换图片后重试',
+            ]);
+        });
+
+        $this->postJson('/api/v1/clouds/upload', [
+            'collect_date' => '2026-06-11', 'mood' => '2', 'image' => UploadedFile::fake()->image('blocked.jpg'),
+        ])->assertStatus(400)->assertJsonPath('message', '图片未通过安全审核，请更换图片后重试');
+
+        $this->assertDatabaseCount('clouds', 0);
+        $this->assertSame(0, $this->owner->fresh()->total_days);
     }
 
     public function test_bulk_share_never_copies_notes_and_excludes_blocked_photos(): void

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class WechatContentSecurityService
 {
@@ -96,6 +97,46 @@ class WechatContentSecurityService
             'label' => is_numeric($label) ? (int) $label : null,
             'trace_id' => isset($data['trace_id']) ? (string) $data['trace_id'] : null,
             'message' => $suggest === 'pass' ? null : '备注含有敏感内容，请修改后再提交',
+        ];
+    }
+
+    /** 同步检测用户提交的图片，审核完成前不得进入识别或保存流程。 */
+    public function checkImage(UploadedFile $image): array
+    {
+        if (! $this->enabled()) {
+            return ['ok' => true, 'suggest' => 'skipped', 'label' => null, 'message' => null];
+        }
+
+        // 微信同步图片审核接口限制 1MB，超限或接口异常时按失败关闭。
+        if ((int) $image->getSize() > 1024 * 1024) {
+            return ['ok' => false, 'suggest' => 'invalid', 'label' => null, 'message' => '图片需小于 1 MB 才能完成安全检测，请重新选择图片'];
+        }
+
+        try {
+            $data = $this->wechatService->postMedia('/wxa/img_sec_check', $image);
+        } catch (\Throwable $e) {
+            Log::warning('WeChat imgSecCheck failed', ['message' => $e->getMessage()]);
+
+            return ['ok' => false, 'suggest' => 'error', 'label' => null, 'message' => '图片安全检测暂时不可用，请稍后重试'];
+        }
+
+        $errcode = (int) ($data['errcode'] ?? -1);
+        if ($errcode === 0) {
+            return ['ok' => true, 'suggest' => 'pass', 'label' => null, 'message' => null];
+        }
+
+        Log::warning('WeChat imgSecCheck rejected or failed', [
+            'errcode' => $errcode,
+            'errmsg' => $data['errmsg'] ?? null,
+        ]);
+
+        $blocked = $errcode === 87014;
+
+        return [
+            'ok' => false,
+            'suggest' => $blocked ? 'risky' : 'error',
+            'label' => null,
+            'message' => $blocked ? '图片未通过安全审核，请更换图片后重试' : '图片安全检测失败，请稍后重试',
         ];
     }
 
