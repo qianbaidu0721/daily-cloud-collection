@@ -9,3 +9,4 @@
 | [share-card.png](share-card.png) | 分享卡片 |
 | [plaza.png](plaza.png) | 云朵广场 |
 | [admin-dashboard.png](admin-dashboard.png) | 管理后台仪表盘 |
+| [miniprogram-qr.jpg](miniprogram-qr.jpg) | 微信小程序正式版二维码 |
