@@ -1,15 +1,11 @@
 # 项目截图
 
-将小程序 / 管理后台截图放入本目录，并在根目录 `README.md` 的「预览」章节引用。
-
-建议文件名：
+[项目预览](../../README.md#预览)使用以下截图。更新页面时，直接替换同名 PNG 文件即可。
 
 | 文件 | 说明 |
 |------|------|
-| `home.png` | 小程序首页（今日云朵） |
-| `calendar.png` | 日历页 |
-| `share-card.png` | 分享卡片 |
-| `plaza.png` | 云朵广场 |
-| `admin-dashboard.png` | 管理后台概览 |
-
-推荐尺寸：宽度 750px 左右，PNG 格式。
+| [home.png](home.png) | 小程序首页（今日云朵） |
+| [calendar.png](calendar.png) | 云朵日历 |
+| [share-card.png](share-card.png) | 分享卡片 |
+| [plaza.png](plaza.png) | 云朵广场 |
+| [admin-dashboard.png](admin-dashboard.png) | 管理后台仪表盘 |

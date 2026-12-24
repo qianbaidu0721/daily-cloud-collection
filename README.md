@@ -11,15 +11,15 @@
 
 ## 预览
 
-> 截图请放入 [`docs/screenshots/`](docs/screenshots/README.md) 目录。添加文件后，将下方注释取消即可展示。
+### 微信小程序
 
-| 首页 | 日历 | 分享卡片 |
-|:---:|:---:|:---:|
-| <!-- ![首页](docs/screenshots/home.png) --> *home.png* | <!-- ![日历](docs/screenshots/calendar.png) --> *calendar.png* | <!-- ![分享卡片](docs/screenshots/share-card.png) --> *share-card.png* |
+| 首页 | 云朵日历 | 分享卡片 | 云朵广场 |
+|:---:|:---:|:---:|:---:|
+| [![今日收集入口与累计收藏](docs/screenshots/home.png)](docs/screenshots/home.png) | [![按日期查看本月收集记录](docs/screenshots/calendar.png)](docs/screenshots/calendar.png) | [![预览云朵照片并保存分享卡片](docs/screenshots/share-card.png)](docs/screenshots/share-card.png) | [![按心情筛选云友分享的照片](docs/screenshots/plaza.png)](docs/screenshots/plaza.png) |
 
-| 云朵广场 | 管理后台 |
-|:---:|:---:|
-| <!-- ![广场](docs/screenshots/plaza.png) --> *plaza.png* | <!-- ![管理后台](docs/screenshots/admin-dashboard.png) --> *admin-dashboard.png* |
+### 管理后台
+
+[![仪表盘展示用户数、云朵数、近七天收集趋势和常用操作](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png)
 
 ## 功能概览
 
