@@ -6,6 +6,11 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '../../miniprogram');
 
+test('home photo card preserves the original photo aspect ratio', () => {
+  const markup = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
+  assert.match(markup, /<cloud-card[\s\S]*?layout="large"[\s\S]*?fitPhoto="{{true}}"/);
+});
+
 function boot(scene, fileSystem) {
   const calls = [];
   let app;
