@@ -6,9 +6,9 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '../../miniprogram');
 
-test('home photo card preserves the original photo aspect ratio', () => {
+test('home photo card loads immediately instead of waiting for lazy load', () => {
   const markup = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
-  assert.match(markup, /<cloud-card[\s\S]*?layout="large"[\s\S]*?fitPhoto="{{true}}"/);
+  assert.match(markup, /<cloud-card[\s\S]*?layout="large"[\s\S]*?lazyLoad="{{false}}"/);
 });
 
 function boot(scene, fileSystem) {

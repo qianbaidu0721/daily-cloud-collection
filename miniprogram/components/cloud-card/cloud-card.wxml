@@ -17,7 +17,7 @@
       class="cloud-card__image {{imageLoaded ? '' : 'cloud-card__image--hidden'}}"
       src="{{displayUrl}}"
       mode="{{fitPhoto ? 'aspectFit' : 'aspectFill'}}"
-      lazy-load
+      lazy-load="{{lazyLoad}}"
       bindload="onImageLoad"
       binderror="onImageError"
     />

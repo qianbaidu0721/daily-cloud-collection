@@ -46,7 +46,7 @@
       <view class="hero-wrap">
         <cloud-card
           layout="large"
-          fitPhoto="{{true}}"
+          lazyLoad="{{false}}"
           showDate="{{false}}"
           imageUrl="{{todayCloud.image_url}}"
           date="{{todayCloud.collect_date}}"

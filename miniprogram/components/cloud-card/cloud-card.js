@@ -4,6 +4,10 @@ Component({
   properties: {
     fitPhoto: Boolean,
     collection: Boolean,
+    lazyLoad: {
+      type: Boolean,
+      value: true,
+    },
     moodIcon: Number,
     moodLabel: String,
     imageUrl: {
