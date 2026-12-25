@@ -136,7 +136,7 @@ class CloudController extends Controller
         try {
             $locationCity = $this->resolveLocationCity($request);
 
-            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note, $makePublic, $caption, $publicMood): Cloud {
+            $cloud = DB::transaction(function () use ($user, $request, $relativePath, $collectDate, $locationCity, $note, $makePublic, $caption, $publicMood, $imageCheck): Cloud {
                 $payload = [
                     'user_id' => $user->id,
                     'image_path' => $relativePath,

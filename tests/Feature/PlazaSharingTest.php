@@ -109,6 +109,10 @@ final class PlazaSharingTest extends TestCase
         $this->postJson('/api/v1/clouds/upload', $payload + [
             'collect_date' => '2026-06-12', 'is_public' => '0', 'image' => UploadedFile::fake()->image('sky.jpg'),
         ])->assertOk()->assertJsonPath('data.public_caption', null)->assertJsonPath('data.public_mood', null);
+        $this->assertSame(2, $this->owner->fresh()->total_days);
+        foreach (Cloud::all() as $cloud) {
+            Storage::disk('public')->assertExists($cloud->image_path);
+        }
     }
 
     public function test_upload_stays_private_when_the_client_still_requests_sharing_after_shutdown(): void
@@ -124,6 +128,7 @@ final class PlazaSharingTest extends TestCase
         ])->assertOk()->assertJsonPath('data.is_public', false);
         $this->assertDatabaseHas('clouds', [
             'user_id' => $this->owner->id, 'is_public' => false, 'public_caption' => null, 'public_mood' => null,
+            'sec_check_status' => 'skipped',
         ]);
     }
 
@@ -137,7 +142,7 @@ final class PlazaSharingTest extends TestCase
 
         $this->postJson('/api/v1/clouds/upload', [
             'collect_date' => '2026-06-11', 'mood' => '2', 'image' => UploadedFile::fake()->image('blocked.jpg'),
-        ])->assertStatus(400)->assertJsonPath('message', '图片未通过安全审核，请更换图片后重试');
+        ])->assertStatus(400)->assertJsonPath('msg', '图片未通过安全审核，请更换图片后重试');
 
         $this->assertDatabaseCount('clouds', 0);
         $this->assertSame(0, $this->owner->fresh()->total_days);
